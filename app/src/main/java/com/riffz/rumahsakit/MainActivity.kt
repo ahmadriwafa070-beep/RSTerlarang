@@ -3,6 +3,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -14,6 +15,14 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) {
+                view.evaluateJavascript(
+                    "var s=document.createElement('style');" +
+                    "s.innerHTML='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';" +
+                    "document.head.appendChild(s);", null)
+            }
+        }
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
     }
