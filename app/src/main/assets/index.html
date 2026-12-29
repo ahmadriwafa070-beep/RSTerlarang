@@ -552,6 +552,34 @@
   .hud-tr .ibtn.cs-btn { border-color: rgba(248,113,113,0.45); }
   .menu-btns { max-width: 390px; }
 
+
+  /* === PENYESUAIAN MENU UTAMA AGAR MUAT RAPI DI LAYAR HP === */
+  #menu { overflow-y: auto; }
+  .badge { font-size: clamp(9px, 2.2vw, 11px); letter-spacing: 0.18em; margin-bottom: 6px; }
+  .title { font-size: clamp(1.55rem, 5.2vw, 3.6rem); line-height: 1.02; }
+  .subtitle {
+    margin: 8px 0 14px;
+    max-width: min(420px, 90vw);
+    font-size: clamp(11px, 2.6vw, 13.5px);
+    line-height: 1.42;
+  }
+  @media (max-width: 640px) {
+    #menu { padding: 16px 18px; justify-content: center; }
+    .title { font-size: clamp(1.4rem, 7.2vw, 2rem); }
+    .subtitle { font-size: 11px; line-height: 1.38; margin: 6px 0 12px; }
+    .menu-btns { gap: 7px; width: min(280px, 92vw); }
+    .mbtn { padding: 9px 14px; font-size: 11.5px; letter-spacing: 0.1em; }
+    .menu-foot { font-size: 9.5px; margin-top: 10px; }
+  }
+  @media (max-height: 460px) {
+    #menu { padding: 12px 24px; justify-content: center; }
+    .badge { font-size: 8.5px; margin-bottom: 4px; }
+    .title { font-size: 1.45rem; }
+    .subtitle { font-size: 10.5px; line-height: 1.32; margin: 5px 0 10px; max-width: 520px; }
+    .menu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(520px, 92vw); }
+    .mbtn { padding: 8px 12px; font-size: 10.5px; }
+    .menu-foot { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -647,6 +675,19 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+  if (typeof THREE === 'undefined') {
+    document.addEventListener('DOMContentLoaded', function() {
+      var m = document.getElementById('menu');
+      if (m) {
+        var w = document.createElement('div');
+        w.style.cssText = 'background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;margin-top:12px;font-size:13px;max-width:420px;';
+        w.textContent = 'Gagal memuat Three.js dari CDN. Pastikan koneksi internet aktif saat membuka game ini.';
+        m.appendChild(w);
+      }
+    });
+  }
+</script>
 <script>
 (() => {
   'use strict';
@@ -1210,7 +1251,7 @@
   flash.position.set(0.14, -0.12, 0);
   flash.target.position.set(0, -0.06, -14);
   flash.castShadow = true;
-  flash.shadow.mapSize.set(1024, 1024);
+  flash.shadow.mapSize.set(512, 512);
   flash.shadow.bias = -0.0006;
   flash.shadow.camera.near = 0.25;
   flash.shadow.camera.far = 36;
@@ -1232,7 +1273,7 @@
   const lightningLight = new THREE.DirectionalLight(0xaad8ff, 0);
   lightningLight.position.set(10, 26, 54);
   lightningLight.castShadow = true;
-  lightningLight.shadow.mapSize.set(1024, 1024);
+  lightningLight.shadow.mapSize.set(512, 512);
   lightningLight.shadow.bias = -0.0008;
   scene.add(lightningLight);
 
@@ -3249,7 +3290,7 @@
       entDoorL.rotation.y = 0;
       entDoorR.rotation.y = 0;
     }
-    sfx.init(); preloadAllVoices();
+    try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); preloadAllVoices(); } catch {}
     mode = 'CUTSCENE';
     document.body.classList.add('cutscene');
     if (!watchedCutscenes.includes(key)) {
@@ -3678,7 +3719,8 @@
   }
 
   function showGameUI() {
-    document.getElementById('menu').classList.add('hidden');
+    const _m = document.getElementById('menu');
+    if (_m) { _m.classList.add('hidden'); _m.style.display = 'none'; }
     document.getElementById('modal-bg').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
     document.getElementById('touch').classList.remove('hidden');
@@ -3688,7 +3730,7 @@
   }
 
   function startChapter(chIdx = 0, withIntro = false) {
-    sfx.init();
+    try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); } catch {}
     try { if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); } catch {}
     state.chIdx = Math.max(0, Math.min(20, chIdx));
     state.chClue = 0;
@@ -3724,7 +3766,7 @@
   function resumeSavedGame() {
     const s = loadGameSave();
     if (!s) return startChapter(0, true);
-    sfx.init();
+    try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); } catch {}
     state.chIdx = Math.max(0, Math.min(20, s.chIdx || 0));
     state.chClue = Math.max(0, Math.min(state.chClueTotal, s.chClue || 0));
     state.floor = Math.max(1, Math.min(7, s.floor || 1));
@@ -3765,13 +3807,25 @@
   window.addEventListener('pagehide', saveGameState);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveGameState(); });
 
-  // Menu wiring
-  document.getElementById('b-continue').addEventListener('click', () => resumeSavedGame());
-  document.getElementById('b-play').addEventListener('click', () => startChapter(0, true));
-  document.getElementById('b-chapters').addEventListener('click', () => openChapterMenu('MENU'));
-  document.getElementById('b-gallery').addEventListener('click', () => openGallery('MENU'));
-  document.getElementById('b-gal-hud').addEventListener('click', () => openGallery('PLAYING'));
-  document.getElementById('b-set').addEventListener('click', () => { sfx.init(); openSettings('MENU'); });
+  // Menu wiring (aman untuk GitHub Pages, Desktop & Mobile)
+  function safeBindClick(id, handler) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      try {
+        handler(e);
+      } catch (err) {
+        console.error('Tombol error (' + id + '):', err);
+        try { toast('Terjadi kendala saat membuka fitur: ' + (err && err.message ? err.message : 'Error')); } catch {}
+      }
+    });
+  }
+  safeBindClick('b-continue', () => resumeSavedGame());
+  safeBindClick('b-play', () => startChapter(0, true));
+  safeBindClick('b-chapters', () => openChapterMenu('MENU'));
+  safeBindClick('b-gallery', () => openGallery('MENU'));
+  safeBindClick('b-gal-hud', () => openGallery('PLAYING'));
+  safeBindClick('b-set', () => { try { sfx.init(); } catch {} openSettings('MENU'); });
   document.getElementById('b-mute').addEventListener('click', e => {
     sfx.init(); settings.muted = !settings.muted; sfx.setVol(settings.vol, settings.muted);
     e.currentTarget.textContent = settings.muted ? '🔇' : '🔊'; saveSet();
