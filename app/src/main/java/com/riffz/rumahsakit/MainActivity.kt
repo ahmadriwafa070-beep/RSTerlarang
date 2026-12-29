@@ -17,10 +17,16 @@ class MainActivity : Activity() {
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
-                view.evaluateJavascript(
-                    "var s=document.createElement('style');" +
-                    "s.innerHTML='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';" +
-                    "document.head.appendChild(s);", null)
+                view.evaluateJavascript("""
+                    var s=document.createElement('style');
+                    s.innerHTML='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important} button{pointer-events:auto!important}';
+                    document.head.appendChild(s);
+                    Element.prototype.requestFullscreen=function(){return Promise.resolve()};
+                    document.addEventListener('touchend',function(e){
+                        var t=e.target.closest('button,a,[onclick],.btn');
+                        if(t){ e.preventDefault(); t.click(); }
+                    },{passive:false});
+                """.trimIndent(), null)
             }
         }
         setContentView(web)
