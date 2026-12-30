@@ -65,31 +65,7 @@
     background: radial-gradient(circle at 50% 50%, transparent 25%, rgba(185, 16, 24, 0.84) 100%);
     transition: opacity 0.12s linear;
   }
-  #minimap-wrap {
-    position: fixed;
-    left: 12px;
-    top: 96px;
-    z-index: 16;
-    background: rgba(6, 12, 18, 0.78);
-    border: 1.5px solid rgba(94, 234, 212, 0.42);
-    border-radius: 10px;
-    padding: 4px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    pointer-events: auto;
-    cursor: pointer;
-    backdrop-filter: blur(5px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  #minimap-wrap.collapsed #minimap { display: none; }
-  #minimap-lbl {
-    font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
-    color: #99f6e4; text-align: center; padding: 2px 4px;
-    user-select: none;
-  }
-  #minimap { display: block; border-radius: 6px; }
   @media (max-width: 640px), (max-height: 460px) {
-    #minimap-wrap { top: 82px; left: 8px; padding: 3px; }
-    #minimap { width: 82px; height: 108px; }
   }
   #flash-stun-fx {
     position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0;
@@ -802,116 +778,40 @@
     filter: contrast(1.12) saturate(0.84) brightness(1.03);
   }
 
-  /* ===== HOTBAR KOTAK PERALATAN BAWAH LAYAR ===== */
-  #hotbar {
-    position: fixed;
-    left: 50%;
-    bottom: max(10px, env(safe-area-inset-bottom, 10px));
-    transform: translateX(-50%);
-    z-index: 38;
-    display: flex;
-    gap: 6px;
-    padding: 5px 7px;
-    background: rgba(6, 10, 16, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    border-radius: 12px;
-    backdrop-filter: blur(6px);
-    pointer-events: auto;
-  }
-  #hotbar.hidden { display: none !important; }
-  .hb-slot {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1.5px solid rgba(148, 163, 184, 0.3);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  /* ===== STATUS BARANG DIPEGANG & PISTOL (PENGGANTI BAR ALAT) ===== */
+  #held-chip, #ammo-chip {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(8, 15, 26, 0.82);
+    border: 1px solid rgba(94, 234, 212, 0.45);
     color: #e2e8f0;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    user-select: none;
-    touch-action: manipulation;
-    transition: transform 0.08s, border-color 0.15s, box-shadow 0.15s;
-  }
-  .hb-slot:active { transform: scale(0.92); }
-  .hb-slot.active {
-    border-color: #5eead4;
-    box-shadow: 0 0 10px rgba(94, 234, 212, 0.35), inset 0 0 8px rgba(94, 234, 212, 0.16);
-  }
-  .hb-num {
-    position: absolute;
-    top: 2px; left: 4px;
-    font-size: 8.5px;
-    color: #94a3b8;
     font-weight: 700;
-  }
-  .hb-badge {
-    position: absolute;
-    bottom: 2px; right: 3px;
-    font-size: 8.5px;
-    color: #f8fafc;
-    font-weight: 700;
-    text-shadow: 0 1px 2px #000;
-  }
-  .hb-lbl {
-    font-size: 7.5px;
-    color: #94a3b8;
-    margin-top: 2px;
-    letter-spacing: 0.02em;
-  }
-  @media (max-width: 640px), (max-height: 460px) {
-    #hotbar { gap: 4px; padding: 4px 5px; bottom: max(6px, env(safe-area-inset-bottom, 6px)); }
-    .hb-slot { width: 42px; height: 42px; font-size: 16px; }
-    .hb-lbl { display: none; }
-  }
-
-
-  #hb-actions {
-    position: fixed;
-    left: 50%;
-    bottom: calc(max(10px, env(safe-area-inset-bottom, 10px)) + 66px);
-    transform: translateX(-50%);
-    z-index: 60;
-    display: none;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    background: rgba(7, 12, 20, 0.95);
-    border: 1.5px solid rgba(94, 234, 212, 0.65);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 12px rgba(45, 212, 191, 0.22);
-    pointer-events: auto;
-    backdrop-filter: blur(8px);
+    gap: 5px;
+    margin-top: 4px;
+    width: fit-content;
   }
-  #hb-actions.show { display: flex; }
-  #hb-item-name { font-size: 12px; color: #f1f5f9; font-weight: 700; max-width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hb-btn {
-    border: 1.5px solid rgba(148, 163, 184, 0.5);
-    border-radius: 8px;
-    padding: 7px 14px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    pointer-events: auto;
-    touch-action: manipulation;
-    color: #f8fafc;
-    transition: transform 0.08s ease, filter 0.12s ease;
-    -webkit-tap-highlight-color: transparent;
+  #ammo-chip {
+    border-color: rgba(251, 191, 36, 0.65);
+    color: #fef3c7;
   }
-  .hb-btn:active:not(:disabled) { transform: scale(0.93); filter: brightness(1.22); }
-  .hb-btn.use { background: rgba(20, 184, 166, 0.52); border-color: #2dd4bf; color: #ecfeff; }
-  .hb-btn.drop { background: rgba(239, 68, 68, 0.44); border-color: #f87171; color: #fff1f2; }
-  .hb-btn:disabled { opacity: 0.3; cursor: default; }
-  @media (max-width: 640px), (max-height: 460px) {
-    #hb-actions { bottom: calc(max(6px, env(safe-area-inset-bottom, 6px)) + 54px); padding: 4px 6px; }
-    .hb-btn { padding: 4px 8px; font-size: 10px; }
+  #held-chip.hidden, #ammo-chip.hidden { display: none !important; }
+  .tbtn.drop {
+    background: rgba(153, 27, 27, 0.72);
+    border-color: rgba(248, 113, 113, 0.85);
+    color: #fff1f2;
   }
-
+  .tbtn.drop:active { transform: scale(0.92); background: rgba(220, 38, 38, 0.9); }
+  .tbtn.shoot {
+    background: rgba(120, 53, 15, 0.82);
+    border-color: rgba(251, 191, 36, 0.92);
+    color: #fef3c7;
+  }
+  .tbtn.shoot.empty { opacity: 0.45; }
+  .tbtn.shoot.hidden { display: none !important; }
+  .tbtn.shoot:active { transform: scale(0.92); background: rgba(217, 119, 6, 0.95); }
 </style>
 </head>
 <body>
@@ -991,14 +891,13 @@
       <div id="ch-obj" class="ch-obj">Ambil Kartu Resepsionis di meja lobi basah.</div>
     </div>
     <div id="loc-text" class="chip loc-text">🏥 Lobi Utama • Lantai Keramik Basah</div>
+    <div id="held-chip" class="chip hidden">✋ Dipegang: -</div>
+    <div id="ammo-chip" class="chip hidden">🔫 Pistol: 0/5</div>
   </div>
 
   <div id="safezone-badge" class="hidden">🛡 ZONA AMAN</div>
   <div id="injury-badge" class="hidden">😵 Penglihatan Buram</div>
-  <div id="minimap-wrap" title="Ketuk untuk sembunyikan/tampilkan peta mini">
-    <div id="minimap-lbl">🗺 DENAH</div>
-    <canvas id="minimap" width="96" height="128"></canvas>
-  </div>
+
   <div id="fps">60 FPS</div>
 
   <div class="hud-tr">
@@ -1015,18 +914,7 @@
 
   <div id="crosshair"></div>
   <div id="prompt" class="hidden">[E] Periksa</div>
-  <div id="hb-actions">
-    <span id="hb-item-name">Kosong</span>
-    <button class="hb-btn use" id="hb-use" type="button">Pakai</button>
-    <button class="hb-btn drop" id="hb-drop" type="button">Buang</button>
-  </div>
-  <div id="hotbar">
-    <div class="hb-slot" id="hb-1" title="Slot 1"><span class="hb-num">1</span><span id="hb-i1"></span><span class="hb-lbl" id="hb-l1">Kosong</span></div>
-    <div class="hb-slot" id="hb-2" title="Slot 2"><span class="hb-num">2</span><span id="hb-i2"></span><span class="hb-lbl" id="hb-l2">Kosong</span></div>
-    <div class="hb-slot" id="hb-3" title="Slot 3"><span class="hb-num">3</span><span id="hb-i3"></span><span class="hb-lbl" id="hb-l3">Kosong</span></div>
-    <div class="hb-slot" id="hb-4" title="Slot 4"><span class="hb-num">4</span><span id="hb-i4"></span><span class="hb-lbl" id="hb-l4">Kosong</span></div>
-    <div class="hb-slot" id="hb-5" title="Slot 5"><span class="hb-num">5</span><span id="hb-i5"></span><span class="hb-lbl" id="hb-l5">Kosong</span></div>
-  </div>
+
 </div>
 
 <!-- TOUCH -->
@@ -1038,7 +926,9 @@
     <button id="t-run" class="tbtn" aria-label="Lari"><span class="ic">🏃</span><span>Lari</span></button>
     <button id="t-crouch" class="tbtn" aria-label="Jongkok"><span class="ic">🧎</span><span>Jongkok</span></button>
     <button id="t-jump" class="tbtn" aria-label="Lompat"><span class="ic">🦘</span><span>Lompat</span></button>
-    <button id="t-act" class="tbtn act" aria-label="Interaksi"><span class="ic">✋</span><span>Aksi</span></button>
+    <button id="t-shoot" class="tbtn shoot hidden" aria-label="Tembak"><span class="ic">🔫</span><span>Tembak</span></button>
+    <button id="t-drop" class="tbtn drop" aria-label="Buang"><span class="ic">🗑️</span><span>Buang</span></button>
+    <button id="t-act" class="tbtn act" aria-label="Tangan / Aksi"><span class="ic">✋</span><span>Tangan</span></button>
   </div>
 </div>
 
@@ -1309,7 +1199,10 @@ window.__bootThreeGame(() => {
     chIdx: 0,
     chClue: 0,
     chClueTotal: 4,
-    // Lantai 1 (Ch 1) paling mudah = 4 tugas; naik drastis di Lantai 2–7 / Ch 2–20!
+    // 4 misi panjang & sulit di setiap lantai/chapter
+    heldItem: null,
+    hasPistol: false,
+    ammo: 0,
     floor: 1, // 1..7 (Lantai 1 = 0 hantu, Lantai 2 = 1 hantu, ..., Lantai 7 = 6 hantu!)
     targetX: 0,
     targetZ: 28,
@@ -2187,22 +2080,83 @@ window.__bootThreeGame(() => {
   fpBody.visible = false;
   scene.add(fpBody);
 
-  // Tangan kanan first-person untuk animasi mengambil benda
-  const fpGrabHand = new THREE.Group();
-  const ghSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.32), fpJacket);
-  ghSleeve.position.set(0, 0, 0.12);
-  const ghPalm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.11), fpSkin);
-  ghPalm.position.set(0, 0.01, -0.07);
-  for (let fi = -1; fi <= 1; fi++) {
-    const fgr = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.022, 0.07), fpSkin);
-    fgr.position.set(fi * 0.028, -0.005, -0.14);
-    fgr.rotation.x = 0.28;
-    fpGrabHand.add(fgr);
+  // Tangan karakter asli Bima (Kanan & Kiri) — selalu terlihat di first-person!
+  const fpSkinMats = [];
+  const fpSleeveMats = [];
+  function makeCharArm(side) {
+    // side: 1 = kanan, -1 = kiri
+    const grp = new THREE.Group();
+    const slMat = mkFastMat({ color: 0x22303e, roughness: 0.78, metalness: 0.05 });
+    const skMat = mkFastMat({ color: 0xc29572, roughness: 0.65, metalness: 0.04 });
+    const cuffMat = mkFastMat({ color: 0x16202a, roughness: 0.88 });
+    fpSleeveMats.push(slMat);
+    fpSkinMats.push(skMat);
+
+    // Lengan jaket Bima (silinder tapered halus, bukan kotak)
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.36, 12), slMat);
+    sleeve.rotation.x = Math.PI / 2;
+    sleeve.position.set(0, -0.005, 0.16);
+    grp.add(sleeve);
+
+    // Manset pergelangan jaket
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.055, 12), cuffMat);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.set(0, -0.004, -0.015);
+    grp.add(cuff);
+
+    // Jam tangan di lengan kiri karakter
+    if (side === -1) {
+      const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.022, 12), mkFastMat({ color: 0x0f172a, roughness: 0.4, metalness: 0.6 }));
+      strap.rotation.x = Math.PI / 2;
+      strap.position.set(0, -0.002, -0.058);
+      grp.add(strap);
+      const face = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.008, 12), mkFastMat({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 }));
+      face.position.set(0, 0.043, -0.058);
+      grp.add(face);
+    }
+
+    // Pergelangan & telapak tangan manusia (rounded)
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.065, 10), skMat);
+    wrist.rotation.x = Math.PI / 2;
+    wrist.position.set(0, -0.002, -0.058);
+    grp.add(wrist);
+
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.036, 0.102), skMat);
+    palm.position.set(0, 0.004, -0.118);
+    grp.add(palm);
+
+    // 4 jari melengkung alami
+    const fLens = [0.066, 0.074, 0.070, 0.056];
+    const fXs   = [-0.030, -0.010, 0.010, 0.030];
+    for (let fi = 0; fi < 4; fi++) {
+      const fg = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0098, fLens[fi], 8), skMat);
+      fg.rotation.x = Math.PI / 2 + 0.34;
+      fg.position.set(fXs[fi], -0.006, -0.168 - fLens[fi] * 0.30);
+      grp.add(fg);
+    }
+    // Ibu jari (jempol) di sisi dalam
+    const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.0115, 0.060, 8), skMat);
+    thumb.rotation.x = Math.PI / 2 + 0.18;
+    thumb.rotation.z = side * 0.55;
+    thumb.position.set(-side * 0.046, -0.002, -0.128);
+    grp.add(thumb);
+
+    return grp;
   }
-  fpGrabHand.add(ghSleeve, ghPalm);
-  fpGrabHand.position.set(0.30, -0.32, -0.34);
-  fpGrabHand.visible = false;
+
+  const fpGrabHand = makeCharArm(1);   // Tangan kanan karakter asli
+  const fpLeftHand = makeCharArm(-1);  // Tangan kiri karakter asli
+  const _rhBase = { x: 0.27, y: -0.27, z: -0.34 };
+  const _lhBase = { x: -0.28, y: -0.29, z: -0.36 };
+  fpGrabHand.position.set(_rhBase.x, _rhBase.y, _rhBase.z);
+  fpGrabHand.rotation.set(-0.20, 0.10, 0.08);
+  fpLeftHand.position.set(_lhBase.x, _lhBase.y, _lhBase.z);
+  fpLeftHand.rotation.set(-0.18, -0.12, -0.08);
+  fpGrabHand.visible = true;
+  fpLeftHand.visible = true;
   camera.add(fpGrabHand);
+  camera.add(fpLeftHand);
+
   let grabAnim = { active: false, t: 0, dur: 0.42 };
   function triggerGrabAnim() { grabAnim = { active: true, t: 0, dur: 0.42 }; fpGrabHand.visible = true; }
 
@@ -2589,6 +2543,32 @@ window.__bootThreeGame(() => {
           // Hide old fallback box parts and swap in real rigged 3D human model!
           bimaFallbackParts.forEach(p => { p.visible = false; });
           bimaModel.add(bimaGLB);
+          // Sinkronkan warna & tekstur jaket/kulit dari karakter asli Bima ke tangan first-person!
+          try {
+            let foundSkin = null, foundJacket = null;
+            bimaGLB.traverse(node => {
+              if (!node.isMesh || !node.material) return;
+              const nm = ((node.name || '') + ' ' + (node.material.name || '')).toLowerCase();
+              if (!foundSkin && (nm.includes('skin') || nm.includes('hand') || nm.includes('body') || nm.includes('head') || nm.includes('arm'))) {
+                foundSkin = node.material;
+              }
+              if (!foundJacket && (nm.includes('jacket') || nm.includes('shirt') || nm.includes('cloth') || nm.includes('top') || nm.includes('coat') || nm.includes('sleeve'))) {
+                foundJacket = node.material;
+              }
+            });
+            if (foundSkin && typeof fpSkinMats !== 'undefined') {
+              fpSkinMats.forEach(m => {
+                if (foundSkin.color) m.color.copy(foundSkin.color);
+                if (foundSkin.map) { m.map = foundSkin.map; m.needsUpdate = true; }
+              });
+            }
+            if (foundJacket && typeof fpSleeveMats !== 'undefined') {
+              fpSleeveMats.forEach(m => {
+                if (foundJacket.color) m.color.copy(foundJacket.color);
+                if (foundJacket.map) { m.map = foundJacket.map; m.needsUpdate = true; }
+              });
+            }
+          } catch {}
           if (gltf.animations && gltf.animations.length) {
             bimaMixer = new THREE.AnimationMixer(bimaGLB);
             gltf.animations.forEach(clip => {
@@ -5129,13 +5109,7 @@ window.__bootThreeGame(() => {
     hc.tableY = ty;
   });
   function getChapterTaskTotal(chNum) {
-    let base = 7;
-    if (chNum <= 1) base = 3;      // Lantai 1
-    else if (chNum <= 3) base = 4; // Lantai 2
-    else if (chNum <= 6) base = 5; // Lantai 3
-    else if (chNum <= 10) base = 6;// Lantai 4-5
-    const dm = typeof getDiffMult === 'function' ? getDiffMult() : { taskAdd: 0 };
-    return Math.max(2, base + dm.taskAdd);
+    return 4;
   }
   const MULTI_STAGE_VERBS = [
     'Kalibrasi Panel Daya',
@@ -5159,17 +5133,11 @@ window.__bootThreeGame(() => {
     return a;
   }
   function resetHiddenClues(shuffle = true) {
-    const spots = shuffle ? _shuffleArr(_CLUE_BASE_SPOTS) : _CLUE_BASE_SPOTS;
-    hiddenClues.forEach((hc, idx) => {
-      const sp = spots[idx % spots.length];
-      if (sp) {
-        hc.x = sp.x;
-        hc.z = sp.z;
-        if (hc.mesh) hc.mesh.position.set(sp.x, hc.tableY || 0, sp.z);
-      }
-      hc.taken = false;
-      if (hc.mesh) hc.mesh.visible = true;
+    hiddenClues.forEach((hc) => {
+      hc.taken = true;
+      if (hc.mesh) hc.mesh.visible = false;
     });
+    if (typeof resetBackForthTasks === 'function') resetBackForthTasks(shuffle);
   }
 
   // Readable Horror Notes (Catatan yang bisa dibuka & dibaca pemain!)
@@ -5921,6 +5889,8 @@ window.__bootThreeGame(() => {
     keys[e.code] = true;
     if (mode !== 'PLAYING') return;
     if (e.code === 'KeyE') { e.preventDefault(); interact(); }
+    if (e.code === 'KeyG') { e.preventDefault(); dropSelectedItem(); }
+    if (e.code === 'KeyR') { e.preventDefault(); shootPistol(); }
     if (e.code === 'Space') { e.preventDefault(); doJump(); }
     if (e.code === 'KeyF') toggleFlash();
     if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') { e.preventDefault(); toggleCrouch(); }
@@ -5931,8 +5901,12 @@ window.__bootThreeGame(() => {
   const isTouch = () => ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
   canvas.addEventListener('click', () => {
     sfx.init();
-    if (mode === 'PLAYING' && !isTouch() && document.pointerLockElement !== canvas) {
-      try { canvas.requestPointerLock(); } catch {}
+    if (mode === 'PLAYING' && !isTouch()) {
+      if (document.pointerLockElement !== canvas) {
+        try { canvas.requestPointerLock(); } catch {}
+      } else if (state.hasPistol) {
+        shootPistol();
+      }
     }
   });
   window.addEventListener('mousemove', e => {
@@ -5996,6 +5970,8 @@ window.__bootThreeGame(() => {
   bindTouchBtn('t-jump', () => doJump());
   bindTouchBtn('t-run', () => toggleRun());
   bindTouchBtn('t-act', () => interact());
+  bindTouchBtn('t-drop', () => dropSelectedItem());
+  bindTouchBtn('t-shoot', () => shootPistol());
 
   function toggleFlash() { state.flashOn = !state.flashOn; document.getElementById('t-flash').classList.toggle('on', state.flashOn); }
   function doJump() {
@@ -6022,7 +5998,8 @@ window.__bootThreeGame(() => {
 
   function resolveCols() {
     const rad = 0.48;
-    const lists = [colliders, floorColliders];
+    const lockedCols = (typeof lockedDoors !== "undefined") ? lockedDoors.filter(d => !d.open).map(d => d.col) : [];
+    const lists = [colliders, floorColliders, lockedCols];
     for (let li = 0; li < lists.length; li++) {
       const arr = lists[li];
       for (let i = 0; i < arr.length; i++) {
@@ -6511,6 +6488,481 @@ window.__bootThreeGame(() => {
   // Center-dot crosshair aim targeting (no need to stand right on top of items!)
   const _aimFwd = new THREE.Vector3();
   const _aimVec = new THREE.Vector3();
+
+  /* =========================================================
+     SISTEM 4 MISI + PINTU TERKUNCI + PISTOL & 5 AMUNISI
+  ========================================================= */
+  const lockedDoors = [];
+  const taskKeys = [];
+  const taskPanels = [];
+  const floorAmmoPickups = [];
+  let pistolPickup = null;
+  let pistolRecoil = 0;
+  let pistolFlashT = 0;
+
+  // 3D Viewmodel Pistol di tangan kanan (tampil setelah pistol diambil)
+  const pistolVM = new THREE.Group();
+  const _vmGunMetal = mkFastMat({ color: 0x1e293b, roughness: 0.35, metalness: 0.85 });
+  const _vmGrip = mkFastMat({ color: 0x3b2314, roughness: 0.85, metalness: 0.1 });
+  const _vmSlide = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.055, 0.24), _vmGunMetal);
+  _vmSlide.position.set(0, 0.03, -0.04); pistolVM.add(_vmSlide);
+  const _vmBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.08, 10), _vmGunMetal);
+  _vmBarrel.rotation.x = Math.PI / 2; _vmBarrel.position.set(0, 0.035, -0.17); pistolVM.add(_vmBarrel);
+  const _vmBody = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.12, 0.075), _vmGrip);
+  _vmBody.position.set(0, -0.035, 0.04); _vmBody.rotation.x = 0.22; pistolVM.add(_vmBody);
+  const _vmMuzzle = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.95 })
+  );
+  _vmMuzzle.position.set(0, 0.035, -0.22); _vmMuzzle.visible = false; pistolVM.add(_vmMuzzle);
+  pistolVM.position.set(0.27, -0.20, -0.50);
+  pistolVM.visible = false;
+  camera.add(pistolVM);
+
+  function buildLockedDoorObj(cfg) {
+    // Jamb / dinding penutup samping agar ruangan benar-benar tertutup kecuali lewat pintu
+    const jambMat = mTrimDark;
+    const halfGap = cfg.gapW / 2;
+    const jambLen = (cfg.totalGap - cfg.gapW) / 2;
+    if (jambLen > 0.1) {
+      const j1 = new THREE.Mesh(new THREE.BoxGeometry(cfg.axis === 'x' ? 0.9 : jambLen, 3.6, cfg.axis === 'x' ? jambLen : 0.9), jambMat);
+      const j1x = cfg.axis === 'x' ? cfg.x : cfg.x - halfGap - jambLen / 2;
+      const j1z = cfg.axis === 'x' ? cfg.z - halfGap - jambLen / 2 : cfg.z;
+      j1.position.set(j1x, 1.8, j1z); scene.add(j1);
+      addCol(j1x, j1z, cfg.axis === 'x' ? 0.9 : jambLen, cfg.axis === 'x' ? jambLen : 0.9);
+
+      const j2 = new THREE.Mesh(new THREE.BoxGeometry(cfg.axis === 'x' ? 0.9 : jambLen, 3.6, cfg.axis === 'x' ? jambLen : 0.9), jambMat);
+      const j2x = cfg.axis === 'x' ? cfg.x : cfg.x + halfGap + jambLen / 2;
+      const j2z = cfg.axis === 'x' ? cfg.z + halfGap + jambLen / 2 : cfg.z;
+      j2.position.set(j2x, 1.8, j2z); scene.add(j2);
+      addCol(j2x, j2z, cfg.axis === 'x' ? 0.9 : jambLen, cfg.axis === 'x' ? jambLen : 0.9);
+    }
+
+    // Pivot engsel pintu 3D agar bisa berayun terbuka mulus saat dibuka dengan kunci
+    const pivot = new THREE.Group();
+    const px = cfg.axis === 'x' ? cfg.x : cfg.x - halfGap;
+    const pz = cfg.axis === 'x' ? cfg.z - halfGap : cfg.z;
+    pivot.position.set(px, 0, pz);
+
+    const leafMat = mkFastMat({ map: T.doorHD, color: cfg.tint, roughness: 0.55, metalness: 0.25 });
+    const leafW = cfg.axis === 'x' ? 0.24 : cfg.gapW;
+    const leafD = cfg.axis === 'x' ? cfg.gapW : 0.24;
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, 3.45, leafD), leafMat);
+    leaf.position.set(cfg.axis === 'x' ? 0 : halfGap, 1.72, cfg.axis === 'x' ? halfGap : 0);
+    pivot.add(leaf);
+
+    // Gembok bercahaya indikator terkunci / terbuka
+    const lockMat = new THREE.MeshBasicMaterial({ color: cfg.lockColor });
+    const lockBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), lockMat);
+    lockBox.position.set(cfg.axis === 'x' ? 0 : cfg.gapW * 0.78, 1.35, cfg.axis === 'x' ? cfg.gapW * 0.78 : 0);
+    pivot.add(lockBox);
+
+    scene.add(pivot);
+    const col = {
+      minX: cfg.x - (cfg.axis === 'x' ? 0.52 : halfGap),
+      maxX: cfg.x + (cfg.axis === 'x' ? 0.52 : halfGap),
+      minZ: cfg.z - (cfg.axis === 'x' ? halfGap : 0.52),
+      maxZ: cfg.z + (cfg.axis === 'x' ? halfGap : 0.52)
+    };
+    const obj = {
+      id: cfg.id,
+      name: cfg.name,
+      keyId: cfg.keyId,
+      keyName: cfg.keyName,
+      x: cfg.x, z: cfg.z,
+      axis: cfg.axis,
+      unlocked: false,
+      open: false,
+      animAngle: 0,
+      targetAngle: 0,
+      pivot,
+      lockBox,
+      lockMat,
+      lockColor: cfg.lockColor,
+      col
+    };
+    lockedDoors.push(obj);
+    return obj;
+  }
+
+  // Pintu Terkunci #1: Masuk Ruang Barat (UGD) — satu-satunya jalan masuk!
+  buildLockedDoorObj({
+    id: 'door_west',
+    name: 'Pintu Ruang Barat (UGD)',
+    keyId: 'key_west',
+    keyName: 'Kunci Ruang Barat',
+    x: -9.0, z: 9.75, axis: 'x', totalGap: 7.5, gapW: 3.1,
+    tint: 0xd8b4a0, lockColor: 0xfacc15
+  });
+  // Pintu Terkunci #2: Masuk Ruang Timur (Operasi) — satu-satunya jalan masuk!
+  buildLockedDoorObj({
+    id: 'door_east',
+    name: 'Pintu Ruang Timur (Operasi)',
+    keyId: 'key_east',
+    keyName: 'Kunci Ruang Timur',
+    x: 9.0, z: -11.0, axis: 'x', totalGap: 10.0, gapW: 3.1,
+    tint: 0xa0c4d8, lockColor: 0x38bdf8
+  });
+
+  function buildKeyMesh(colHex) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: colHex });
+    const head = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 8, 14), mat);
+    head.position.set(0, 0.42, 0); g.add(head);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.05), mat);
+    shaft.position.set(0, 0.17, 0); g.add(shaft);
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.05), mat);
+    tooth.position.set(0.08, 0.07, 0); g.add(tooth);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 16), new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+    return g;
+  }
+
+  function buildPanelMesh(colHex) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.45, 0.48), mkFastMat({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 }));
+    body.position.y = 0.72; g.add(body);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.46), new THREE.MeshBasicMaterial({ color: colHex }));
+    screen.position.set(0, 1.05, 0.25); g.add(screen);
+    const screenBack = screen.clone(); screenBack.position.z = -0.25; screenBack.rotation.y = Math.PI; g.add(screenBack);
+    const glow = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.88, 18), new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: 0.5 }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03; g.add(glow);
+    return g;
+  }
+
+  function createTaskKey(id, name, icon, colHex, spots) {
+    const mesh = buildKeyMesh(colHex);
+    scene.add(mesh);
+    const k = { id, name, icon, colHex, spots, x: spots[0].x, z: spots[0].z, taken: false, mesh };
+    mesh.position.set(k.x, 0.35, k.z);
+    taskKeys.push(k);
+    return k;
+  }
+  function createTaskPanel(id, name, doorId, x, z, colHex, reqKeyId = null, reqKeyName = '') {
+    const mesh = buildPanelMesh(colHex);
+    mesh.position.set(x, 0, z);
+    scene.add(mesh);
+    const p = { id, name, doorId, x, z, done: false, colHex, reqKeyId, reqKeyName, mesh };
+    taskPanels.push(p);
+    return p;
+  }
+
+  // Misi #1: Kunci Ruang Barat -> Pintu Ruang Barat -> Panel Segel Barat
+  createTaskKey('key_west', 'Kunci Ruang Barat', '🗝️', 0xfacc15, [
+    { x: 24.0, z: 14.0 }, { x: 26.0, z: 6.0 }, { x: 20.0, z: 22.0 }
+  ]);
+  createTaskPanel('panel_west', 'Panel Segel Barat', 'door_west', -24.0, 14.0, 0xfacc15);
+
+  // Misi #2: Kunci Ruang Timur -> Pintu Ruang Timur -> Panel Segel Timur
+  createTaskKey('key_east', 'Kunci Ruang Timur', '🔑', 0x38bdf8, [
+    { x: -24.0, z: -34.0 }, { x: -22.0, z: -12.0 }, { x: -16.0, z: -38.0 }
+  ]);
+  createTaskPanel('panel_east', 'Panel Segel Timur', 'door_east', 24.0, -12.0, 0x38bdf8);
+
+  // Misi #3: Kunci Panel Utara Barat -> Panel Daya Utara Barat
+  createTaskKey('key_nw', 'Kunci Panel Utara Barat', '🗝️', 0x4ade80, [
+    { x: 20.0, z: 22.0 }, { x: 16.0, z: 12.0 }, { x: 13.0, z: 34.0 }
+  ]);
+  createTaskPanel('panel_nw', 'Panel Daya Utara Barat', null, -26.0, -34.0, 0x4ade80, 'key_nw', 'Kunci Panel Utara Barat');
+
+  // Misi #4: Kunci Panel Utara Timur -> Panel Daya Utara Timur
+  createTaskKey('key_ne', 'Kunci Panel Utara Timur', '🔑', 0xc084fc, [
+    { x: -20.0, z: 32.0 }, { x: -13.0, z: 34.0 }, { x: -14.0, z: -27.0 }
+  ]);
+  createTaskPanel('panel_ne', 'Panel Daya Utara Timur', null, 24.0, -34.0, 0xc084fc, 'key_ne', 'Kunci Panel Utara Timur');
+
+  // Pickup 3D Pistol (amunisi KOSONG = 0 saat baru diambil!)
+  function buildPistolPickupMesh() {
+    const g = new THREE.Group();
+    const metal = mkFastMat({ color: 0x334155, roughness: 0.35, metalness: 0.85 });
+    const grip = mkFastMat({ color: 0x451a03, roughness: 0.8 });
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.52), metal);
+    slide.position.set(0, 0.42, 0); g.add(slide);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.14), grip);
+    handle.position.set(0, 0.24, 0.16); handle.rotation.x = 0.2; g.add(handle);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 16), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+    return g;
+  }
+  const _pistolMesh = buildPistolPickupMesh();
+  _pistolMesh.position.set(4.0, 0, 24.5);
+  scene.add(_pistolMesh);
+  pistolPickup = { x: 4.0, z: 24.5, taken: false, mesh: _pistolMesh };
+
+  // TEPAT 5 AMUNISI di setiap lantai!
+  const _AMMO_SPOT_POOL = [
+    { x: -13.0, z: 34.0 }, { x:  13.0, z: 34.0 }, { x: -20.0, z: 32.0 }, { x:  20.0, z: 32.0 },
+    { x:  -5.5, z: -4.0 }, { x:   5.5, z: -16.0 }, { x: -26.0, z: -34.0 }, { x:  24.0, z: -34.0 },
+    { x:   0.0, z: -32.0 }, { x: -24.0, z: -12.0 }, { x:  24.0, z: 14.0 }, { x:  26.0, z: 6.0 }
+  ];
+  function buildAmmoBoxMesh() {
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.26), mkFastMat({ color: 0xb45309, roughness: 0.4, metalness: 0.5 }));
+    box.position.y = 0.14; g.add(box);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.28), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+    tip.position.y = 0.22; g.add(tip);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.36, 14), new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+    return g;
+  }
+  function respawnFloorAmmo() {
+    for (let i = floorAmmoPickups.length - 1; i >= 0; i--) {
+      if (floorAmmoPickups[i].mesh) scene.remove(floorAmmoPickups[i].mesh);
+      floorAmmoPickups.splice(i, 1);
+    }
+    const chosen = _shuffleArr(_AMMO_SPOT_POOL).slice(0, 5); // TEPAT 5 amunisi!
+    chosen.forEach((p, idx) => {
+      const m = buildAmmoBoxMesh();
+      m.position.set(p.x, 0, p.z);
+      scene.add(m);
+      floorAmmoPickups.push({ id: idx, x: p.x, z: p.z, taken: false, mesh: m });
+    });
+  }
+
+
+  // 4 Misi UNIK di setiap lantai (Lantai 1 sampai Lantai 7 berbeda semua!)
+  const FLOOR_MISSIONS = {
+    1: {
+      theme: 'Pemulihan Daya Lobi & UGD',
+      keys:  ['Kunci Sekering Lobi', 'Kunci Gardu Timur', 'Kunci Baterai Cadangan', 'Kunci Breaker Lift'],
+      doors: ['Pintu Ruang UGD', 'Pintu Ruang Operasi'],
+      panels:['Saklar Utama UGD', 'Panel Daya Timur', 'Stasiun Baterai Utara Barat', 'Panel Breaker Lift Utara Timur'],
+      colors:[0xfacc15, 0x38bdf8, 0x4ade80, 0xc084fc],
+      icons: ['🗝️', '🔑', '🗝️', '🔑']
+    },
+    2: {
+      theme: 'Karantina Bangsal & Oksigen',
+      keys:  ['Kartu Akses Bangsal', 'Kunci Ruang Isolasi', 'Kunci Tabung Gas', 'Kunci Ventilasi'],
+      doors: ['Pintu Bangsal Barat', 'Pintu Isolasi Timur'],
+      panels:['Katup Oksigen Barat', 'Panel Isolasi Timur', 'Katup Gas Utara Barat', 'Kontrol Ventilasi Utara Timur'],
+      colors:[0x2dd4bf, 0x60a5fa, 0xfb923c, 0xa78bfa],
+      icons: ['🪪', '🔑', '🗝️', '🔑']
+    },
+    3: {
+      theme: 'Laboratorium & Sampel Medis',
+      keys:  ['Kunci Lemari Sampel', 'Kunci Ruang Steril', 'Kunci Centrifuge', 'Kunci Penyimpanan Serum'],
+      doors: ['Pintu Lab Barat', 'Pintu Ruang Steril'],
+      panels:['Terminal Uji Sampel', 'Autoklaf Sterilisasi', 'Kontrol Centrifuge Utara Barat', 'Lemari Serum Utara Timur'],
+      colors:[0x34d399, 0x22d3ee, 0xfde047, 0xf472b6],
+      icons: ['🗝️', '🪪', '🔑', '🗝️']
+    },
+    4: {
+      theme: 'Ruang Operasi & Bedah',
+      keys:  ['Kunci Ruang Anestesi', 'Kunci Ruang Lampu', 'Kunci Kompresor Medis', 'Kunci Brankas Alat'],
+      doors: ['Pintu Bedah Barat', 'Pintu Ruang Bedah Timur'],
+      panels:['Mesin Anestesi', 'Panel Lampu Bedah', 'Monitor Kompresor Utara Barat', 'Kotak Instrumen Utara Timur'],
+      colors:[0xf87171, 0x38bdf8, 0xfbbf24, 0x818cf8],
+      icons: ['🔑', '🗝️', '🔑', '🗝️']
+    },
+    5: {
+      theme: 'Arsip Terlarang & Rekam Medis',
+      keys:  ['Kunci Ruang Arsip', 'Kunci Ruang CCTV', 'Kunci Laci Rahasia', 'Kunci Ruang Sandi'],
+      doors: ['Pintu Arsip Barat', 'Pintu Kontrol Timur'],
+      panels:['Terminal Data Pasien', 'Server Rekaman CCTV', 'Arsip Dokumen Utara Barat', 'Dekoder Sandi Utara Timur'],
+      colors:[0xfb923c, 0x4ade80, 0x94a3b8, 0xe879f9],
+      icons: ['🗝️', '🪪', '🔑', '🗝️']
+    },
+    6: {
+      theme: 'Kamar Jenazah & Pendingin',
+      keys:  ['Kunci Freezer Barat', 'Kunci Ruang Otopsi', 'Kunci Pompa Formalin', 'Kunci Segel Kematian'],
+      doors: ['Pintu Jenazah Barat', 'Pintu Otopsi Timur'],
+      panels:['Panel Suhu Pendingin', 'Segel Kamar Otopsi', 'Kontrol Pompa Utara Barat', 'Altar Segel Utara Timur'],
+      colors:[0x67e8f9, 0xef4444, 0xa3e635, 0xc084fc],
+      icons: ['🔑', '🗝️', '🔑', '🗝️']
+    },
+    7: {
+      theme: 'Protokol Darurat & Atap',
+      keys:  ['Kunci Sirine Darurat', 'Kunci Lift Atap', 'Kunci Radio Sinyal', 'Kunci Gerbang Akhir'],
+      doors: ['Pintu Komando Barat', 'Pintu Evakuasi Timur'],
+      panels:['Panel Sirine Utama', 'Terminal Lift Darurat', 'Pemancar Radio Utara Barat', 'Konsol Pembuka Akhir'],
+      colors:[0xf43f5e, 0xfacc15, 0x22c55e, 0x38bdf8],
+      icons: ['🗝️', '🔑', '🪪', '🔑']
+    }
+  };
+  function applyFloorMissionTheme(fl) {
+    const cfg = FLOOR_MISSIONS[fl] || FLOOR_MISSIONS[1];
+    // Perbarui warna & nama 2 pintu terkunci
+    for (let i = 0; i < Math.min(2, lockedDoors.length); i++) {
+      lockedDoors[i].name = cfg.doors[i];
+      lockedDoors[i].keyName = cfg.keys[i];
+      lockedDoors[i].lockColor = cfg.colors[i];
+      if (lockedDoors[i].lockMat) lockedDoors[i].lockMat.color.setHex(cfg.colors[i]);
+    }
+    // Perbarui nama, ikon & warna 4 kunci
+    for (let i = 0; i < Math.min(4, taskKeys.length); i++) {
+      taskKeys[i].name = cfg.keys[i];
+      taskKeys[i].icon = cfg.icons[i];
+      taskKeys[i].colHex = cfg.colors[i];
+      if (taskKeys[i].mesh) {
+        taskKeys[i].mesh.traverse(obj => {
+          if (obj.isMesh && obj.material && obj.material.color) obj.material.color.setHex(cfg.colors[i]);
+        });
+      }
+    }
+    // Perbarui nama, syarat kunci & warna 4 panel
+    for (let i = 0; i < Math.min(4, taskPanels.length); i++) {
+      taskPanels[i].name = cfg.panels[i];
+      taskPanels[i].colHex = cfg.colors[i];
+      if (i >= 2) taskPanels[i].reqKeyName = cfg.keys[i];
+      if (taskPanels[i].mesh) {
+        taskPanels[i].mesh.traverse(obj => {
+          if (obj.isMesh && obj.material && obj.material.isMeshBasicMaterial && obj.material.color) {
+            obj.material.color.setHex(cfg.colors[i]);
+          }
+        });
+      }
+    }
+    return cfg;
+  }
+
+  function resetBackForthTasks(shuffle = true) {
+    const _fl = Math.max(1, Math.min(7, state.floor || 1));
+    applyFloorMissionTheme(_fl);
+    lockedDoors.forEach(d => {
+      d.unlocked = false;
+      d.open = false;
+      d.animAngle = 0;
+      d.targetAngle = 0;
+      d.pivot.rotation.y = 0;
+      d.lockBox.visible = true;
+      d.lockMat.color.setHex(d.lockColor);
+    });
+    taskKeys.forEach(k => {
+      const sp = shuffle ? k.spots[Math.floor(Math.random() * k.spots.length)] : k.spots[0];
+      k.x = sp.x; k.z = sp.z;
+      k.taken = false;
+      k.mesh.position.set(k.x, 0.35, k.z);
+      k.mesh.visible = true;
+    });
+    taskPanels.forEach(p => {
+      p.done = false;
+      p.mesh.visible = true;
+    });
+    // Jika pemain sedang memegang kunci lama dari lantai sebelumnya, bersihkan agar konsisten
+    if (state.heldItem && (state.heldItem.kind === 'key')) {
+      state.heldItem = null;
+    }
+    // Respawn pistol hanya jika belum dimiliki pemain
+    if (pistolPickup) {
+      pistolPickup.taken = !!state.hasPistol;
+      pistolPickup.mesh.visible = !state.hasPistol;
+    }
+    respawnFloorAmmo();
+  }
+  resetBackForthTasks(false);
+
+  function playGunshotSound() {
+    try {
+      sfx.init();
+      const ctx = sfx.ctx;
+      if (!ctx || settings.muted) return;
+      const now = ctx.currentTime;
+      const bufSize = Math.floor(ctx.sampleRate * 0.28);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.055));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1900, now);
+      filter.frequency.exponentialRampToValueAtTime(220, now + 0.26);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.65 * settings.vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.27);
+      noise.connect(filter).connect(gain).connect(ctx.destination);
+      noise.start(now);
+
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.5 * settings.vol, now);
+      og.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.19);
+    } catch {}
+  }
+
+  function shootPistol() {
+    if (mode !== 'PLAYING' || state.hiding || state.respawning) return;
+    if (!state.hasPistol) {
+      toast('Kamu belum mengambil Pistol!');
+      return;
+    }
+    if ((state.ammo || 0) <= 0) {
+      try { sfx.click(); } catch {}
+      toast('Amunisi KOSONG! Cari 5 amunisi yang tersebar di lantai ini.');
+      return;
+    }
+    state.ammo = Math.max(0, state.ammo - 1);
+    pistolRecoil = 1.0;
+    pistolFlashT = 0.08;
+    player.shake = Math.max(player.shake, 0.22);
+    playGunshotSound();
+
+    // Deteksi hantu yang dibidik
+    const cp = Math.cos(player.pitch);
+    const fx = -Math.sin(player.yaw) * cp;
+    const fy = Math.sin(player.pitch);
+    const fz = -Math.cos(player.yaw) * cp;
+    let hitGhost = null, bestScore = 0;
+    for (const gh of ghostPool) {
+      if (!gh.mesh.visible) continue;
+      const gx = gh.mesh.position.x - player.x;
+      const gy = (gh.mesh.position.y + 1.2) - player.y;
+      const gz = gh.mesh.position.z - player.z;
+      const dist = Math.hypot(gx, gy, gz);
+      if (dist > 28 || dist < 0.3) continue;
+      const dot = (gx * fx + gy * fy + gz * fz) / dist;
+      const minDot = dist < 4.5 ? 0.80 : 0.90;
+      if (dot < minDot) continue;
+      if (!hasLineOfSight(player.x, player.z, gh.mesh.position.x, gh.mesh.position.z)) continue;
+      const score = dot - dist * 0.005;
+      if (score > bestScore) { bestScore = score; hitGhost = gh; }
+    }
+    if (hitGhost) {
+      hitGhost.stunT = 20.0; // PINGSAN 20 DETIK lalu bangun kembali!
+      hitGhost.knockedOut = true;
+      hitGhost.chasing = false;
+      hitGhost.aimT = 0;
+      hitGhost.koBaseY = hitGhost.koBaseY !== undefined ? hitGhost.koBaseY : 0;
+      hitGhost.mesh.rotation.x = -Math.PI / 2;
+      hitGhost.mesh.position.y = 0.28;
+      runStats.stuns = (runStats.stuns || 0) + 1;
+      toast(`💥 ${hitGhost.name || 'Hantu'} TERTEMBAK! Pingsan selama 20 detik.`);
+    } else {
+      toast(`🔫 Dor! Sisa amunisi: ${state.ammo}`);
+    }
+    updateHUD();
+    saveGameState();
+  }
+
+  function spawnDroppedMesh(it, px, pz) {
+    const dg = new THREE.Group();
+    let col = 0xeab308;
+    if (it.kind === 'revivekit') col = 0x22c55e;
+    else if (it.kind === 'bandage') col = 0xf87171;
+    else if (it.kind === 'stun') col = 0x38bdf8;
+    else if (it.kind === 'key') col = it.colHex || 0xfacc15;
+    if (it.kind === 'key') {
+      const km = buildKeyMesh(col);
+      km.position.y = 0.1;
+      dg.add(km);
+    } else {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.34), mkFastMat({ color: col }));
+      box.position.y = 0.14; dg.add(box);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.36, 14), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; dg.add(ring);
+    }
+    dg.position.set(px, 0, pz);
+    scene.add(dg);
+    droppedItems.push({ x: px, z: pz, item: it, mesh: dg });
+  }
+
   function getAimedTarget() {
     if (state.hiding) return { kind: 'exit_locker', label: 'Keluar dari Lemari', obj: null };
     const cp = Math.cos(player.pitch);
@@ -6536,7 +6988,28 @@ window.__bootThreeGame(() => {
     readableNotes.forEach(rn => testCandidate('note', `Baca ${rn.label}`, rn, rn.x, rn.tableY || 0.92, rn.z, 5.4, 0.92));
     // Senter tanpa baterai: tidak perlu ambil baterai cadangan
     const _chTask = CHAPTERS[state.chIdx] || CHAPTERS[0];
-    hiddenClues.forEach(hc => { if (!hc.taken) testCandidate('clue', `${_chTask.taskVerb} ${_chTask.taskLabel}`, hc, hc.x, hc.tableY || 0.92, hc.z, 5.6, 0.92); });
+    // 4 Misi: Kunci, Pintu Terkunci, & Panel Segel
+    taskKeys.forEach(k => { if (!k.taken) testCandidate('task_key', `Ambil ${k.name}`, k, k.x, 0.65, k.z, 5.4, 0.90); });
+    lockedDoors.forEach(d => {
+      const hasK = state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === d.keyId;
+      const lbl = d.unlocked
+        ? (d.open ? `Tutup ${d.name}` : `Buka ${d.name}`)
+        : (hasK ? `🔓 Buka ${d.name} (${d.keyName})` : `🔒 ${d.name} — Butuh ${d.keyName}`);
+      testCandidate('locked_door', lbl, d, d.x, 1.45, d.z, 5.6, 0.86);
+    });
+    taskPanels.forEach(p => {
+      if (p.done) return;
+      const needK = !!p.reqKeyId;
+      const hasK = !needK || (state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === p.reqKeyId);
+      const lbl = hasK ? `Aktifkan ${p.name}` : `🔒 ${p.name} — Butuh ${p.reqKeyName}`;
+      testCandidate('task_panel', lbl, p, p.x, 1.1, p.z, 5.6, 0.88);
+    });
+    if (pistolPickup && !pistolPickup.taken) {
+      testCandidate('pistol', 'Ambil Pistol (Amunisi Kosong)', pistolPickup, pistolPickup.x, 0.45, pistolPickup.z, 5.4, 0.90);
+    }
+    floorAmmoPickups.forEach(a => {
+      if (!a.taken) testCandidate('ammo', 'Ambil Amunisi Pistol (+1)', a, a.x, 0.35, a.z, 5.2, 0.91);
+    });
     const _tasksDone = state.chClue >= state.chClueTotal;
     const elevLbl = elevAnim.broken
       ? `Perbaiki Panel Lift (${elevAnim.repairSteps}/${state.floor >= 3 ? 5 : 3})`
@@ -6553,6 +7026,36 @@ window.__bootThreeGame(() => {
     return best;
   }
 
+  function completeTaskPanel(p) {
+    if (!p || p.done) return;
+    if (p.reqKeyId && state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === p.reqKeyId) {
+      state.heldItem = null;
+    }
+    triggerGrabAnim();
+    p.done = true;
+    if (p.mesh) p.mesh.visible = false;
+    sfx.pickup();
+    state.chClue++;
+    const _chT = CHAPTERS[state.chIdx] || CHAPTERS[0];
+    if (state.chClue < state.chClueTotal) {
+      toast(`${p.name} aktif (${state.chClue}/${state.chClueTotal})! Cari kunci & buka pintu berikutnya.`);
+      saveGameState();
+    } else {
+      const nextIdx = Math.min(20, state.chIdx + 1);
+      unlockChapter(nextIdx + 1);
+      state.chClue = 0;
+      state.chIdx = nextIdx;
+      state.chClueTotal = getChapterTaskTotal(nextIdx + 1);
+      saveGameState();
+      sfx.unlock();
+      toast(`Semua tugas selesai! Lift terbuka menuju lantai berikutnya.`);
+      if (state.chIdx === 2) playCutscene('mid_whisper');
+      else if (state.chIdx === 6) playCutscene('morgue');
+      else if (state.chIdx === 18) playCutscene('climax_corridor');
+      else if (state.chIdx === 20) playCutscene('finale', openFinalChoices);
+    }
+    updateHUD();
+  }
   function completeClueTask(hc) {
     if (!hc || hc.taken) return;
     triggerGrabAnim();
@@ -6600,8 +7103,106 @@ window.__bootThreeGame(() => {
       return;
     }
     const target = getAimedTarget();
-    if (!target) return;
+    if (!target) {
+      // Jika tidak sedang membidik objek dunia, tombol Tangan memakai barang yang sedang dipegang
+      if (state.heldItem && state.heldItem.usable) useSelectedItem();
+      return;
+    }
 
+    if (target.kind === 'task_key') {
+      const k = target.obj;
+      if (k.taken) return;
+      triggerGrabAnim();
+      sfx.pickup();
+      k.taken = true;
+      k.mesh.visible = false;
+      const keyItem = { name: k.name, short: k.name.slice(0, 12), icon: k.icon, kind: 'key', keyId: k.id, colHex: k.colHex, usable: false };
+      if (!addItemToInventory(keyItem)) return;
+      toast(`${k.icon} ${k.name} diambil! Bawa kembali ke pintunya lalu buka dengan tombol Tangan.`);
+      saveGameState();
+      updateHUD();
+      return;
+    }
+    if (target.kind === 'locked_door') {
+      const d = target.obj;
+      triggerGrabAnim();
+      if (!d.unlocked) {
+        if (state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === d.keyId) {
+          d.unlocked = true;
+          d.open = true;
+          d.targetAngle = Math.PI * 0.56;
+          d.lockMat.color.setHex(0x22c55e);
+          d.lockBox.visible = false;
+          state.heldItem = null; // kunci terpakai
+          try { sfx.unlock(); } catch {}
+          toast(`🔓 ${d.name} berhasil dibuka! Masuk dan aktifkan panel di dalam.`);
+          saveGameState();
+          updateHUD();
+        } else {
+          try { sfx.locked(); } catch {}
+          player.shake = 0.08;
+          toast(`🔒 Terkunci! Pegang ${d.keyName} lalu tekan tombol Tangan untuk membuka.`);
+        }
+      } else {
+        d.open = !d.open;
+        d.targetAngle = d.open ? Math.PI * 0.56 : 0;
+        try { sfx.click(); } catch {}
+        toast(d.open ? `${d.name} dibuka.` : `${d.name} ditutup.`);
+      }
+      return;
+    }
+    if (target.kind === 'task_panel') {
+      const p = target.obj;
+      if (p.done) return;
+      if (p.reqKeyId && !(state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === p.reqKeyId)) {
+        try { sfx.locked(); } catch {}
+        player.shake = 0.08;
+        toast(`🔒 Terkunci! Pegang ${p.reqKeyName} lalu tekan tombol Tangan.`);
+        return;
+      }
+      if (!_taskChan.active) {
+        _taskChan = {
+          active: true, t: 0,
+          dur: 4.2 + Math.min(2.0, (state.floor - 1) * 0.35),
+          label: `Mengaktifkan ${p.name}...`,
+          obj: p, isPanel: true, startX: player.x, startZ: player.z
+        };
+        const bar = document.getElementById('task-chan-bar');
+        const lbl = document.getElementById('task-chan-lbl');
+        if (bar) bar.style.display = 'block';
+        if (lbl) lbl.textContent = _taskChan.label;
+        triggerGrabAnim();
+        toast(`Tahan posisi untuk mengaktifkan ${p.name}...`);
+      }
+      return;
+    }
+    if (target.kind === 'pistol') {
+      if (!pistolPickup || pistolPickup.taken) return;
+      triggerGrabAnim();
+      sfx.pickup();
+      pistolPickup.taken = true;
+      pistolPickup.mesh.visible = false;
+      state.hasPistol = true;
+      state.ammo = 0; // AMUNISI KOSONG saat baru diambil!
+      toast('🔫 Pistol diambil! Amunisi masih KOSONG (0). Cari 5 amunisi di lantai ini!');
+      saveGameState();
+      updateHUD();
+      return;
+    }
+    if (target.kind === 'ammo') {
+      const a = target.obj;
+      if (a.taken) return;
+      triggerGrabAnim();
+      sfx.pickup();
+      a.taken = true;
+      if (a.mesh) a.mesh.visible = false;
+      state.ammo = (state.ammo || 0) + 1;
+      const left = floorAmmoPickups.filter(x => !x.taken).length;
+      toast(`🟡 Amunisi diambil! Total peluru: ${state.ammo} (Sisa di lantai ini: ${left}/5)`);
+      saveGameState();
+      updateHUD();
+      return;
+    }
     if (target.kind === 'locker') {
       toggleHideSpot(target.obj);
       return;
@@ -6762,7 +7363,28 @@ window.__bootThreeGame(() => {
     const ch = CHAPTERS[state.chIdx] || CHAPTERS[20];
     const prog = ch.ch < 21 ? ` • ${ch.taskLabel} ${state.chClue}/${state.chClueTotal}` : '';
     document.getElementById('ch-title').textContent = `${ch.title} (${ch.ch}/21${prog})`;
-    document.getElementById('ch-obj').textContent = ch.ch < 21 ? `${ch.taskVerb} ${state.chClueTotal} ${ch.taskLabel.toLowerCase()} (${state.floor === 1 ? 'Mudah' : state.floor <= 3 ? 'Sulit' : 'Ekstrem'})` : ch.obj;
+    const _pDone = taskPanels.filter(p => p.done).length;
+    document.getElementById('ch-obj').textContent = ch.ch < 21
+      ? `L${state.floor} ${(typeof FLOOR_MISSIONS !== 'undefined' && FLOOR_MISSIONS[state.floor]) ? FLOOR_MISSIONS[state.floor].theme : 'Misi'} (${_pDone}/4)`
+      : ch.obj;
+    const _hc = document.getElementById('held-chip');
+    if (_hc) {
+      if (state.heldItem) {
+        _hc.classList.remove('hidden');
+        _hc.textContent = `${state.heldItem.icon || '📦'} Dipegang: ${state.heldItem.name}`;
+      } else {
+        _hc.classList.add('hidden');
+      }
+    }
+    const _ac = document.getElementById('ammo-chip');
+    const _shBtn = document.getElementById('t-shoot');
+    if (state.hasPistol) {
+      if (_ac) { _ac.classList.remove('hidden'); _ac.textContent = `🔫 Pistol: ${state.ammo || 0} peluru`; }
+      if (_shBtn) { _shBtn.classList.remove('hidden'); _shBtn.classList.toggle('empty', (state.ammo || 0) <= 0); }
+    } else {
+      if (_ac) _ac.classList.add('hidden');
+      if (_shBtn) _shBtn.classList.add('hidden');
+    }
     const gCount = Math.max(0, state.floor - 1);
     const _rm = typeof getRoomNameAt === 'function' ? getRoomNameAt(player.x, player.z) : 'Lobi Utama';
     document.getElementById('loc-text').textContent = `🏥 ${_rm} • Lantai ${state.floor}/7 • ${gCount} Hantu`;
@@ -6869,7 +7491,9 @@ window.__bootThreeGame(() => {
       lives: state.lives,
       reviveSpawnsUsed: state.reviveSpawnsUsed || 0,
       reviveKitPos: state.reviveKitPos || null,
-      inventory: state.inventory || [null, null, null, null, null],
+      heldItem: state.heldItem || null,
+      hasPistol: !!state.hasPistol,
+      ammo: state.ammo || 0,
         flashOn: state.flashOn,
         crouch: state.crouch,
         x: player.x, y: player.y, z: player.z,
@@ -6905,7 +7529,7 @@ window.__bootThreeGame(() => {
     state.checkpoint = state.floor >= 2 ? { x: stairX, y: 1.75, z: stairZ + 2.4, yaw: 0, pitch: 0, floor: state.floor } : null;
     if (chIdx === 0) { runStats.sec = 0; runStats.stuns = 0; runStats.coins = 0; runStats.deaths = 0; }
     state.lives = 3; state.reviveSpawnsUsed = 0; state.reviveKitPos = null; reviveKitMesh.visible = false;
-    state.inventory = [null, null, null, null, null]; state.selectedSlot = -1;
+    state.heldItem = null; state.hasPistol = false; state.ammo = 0;
     state.hp = 100;
     state.battery = 100;
     state.flashOn = true;
@@ -6949,8 +7573,12 @@ window.__bootThreeGame(() => {
     state.lives = (typeof s.lives === 'number' && s.lives > 0) ? Math.min(6, s.lives) : 3;
     state.reviveSpawnsUsed = typeof s.reviveSpawnsUsed === 'number' ? Math.max(0, Math.min(3, s.reviveSpawnsUsed)) : 0;
     state.reviveKitPos = (s.reviveKitPos && typeof s.reviveKitPos.x === 'number') ? s.reviveKitPos : null;
-    state.inventory = Array.isArray(s.inventory) && s.inventory.length === 5 ? s.inventory : [null, null, null, null, null];
-    state.selectedSlot = -1;
+    state.heldItem = s.heldItem || null;
+    state.hasPistol = !!s.hasPistol;
+    state.ammo = typeof s.ammo === "number" ? Math.max(0, s.ammo) : 0;
+    if (typeof pistolPickup !== "undefined" && pistolPickup) { pistolPickup.taken = state.hasPistol; pistolPickup.mesh.visible = !state.hasPistol; }
+    if (typeof applyFloorMissionTheme === "function") applyFloorMissionTheme(state.floor);
+    if (typeof respawnFloorAmmo === "function") respawnFloorAmmo();
     if (state.reviveKitPos) { reviveKitMesh.position.set(state.reviveKitPos.x, 0, state.reviveKitPos.z); reviveKitMesh.visible = true; }
     else { reviveKitMesh.visible = false; }
     state.hp = typeof s.hp === 'number' ? Math.max(1, Math.min(100, s.hp)) : 100;
@@ -7256,16 +7884,36 @@ window.__bootThreeGame(() => {
       if (state.floor >= 4 && typeof unlockAchievement === 'function') unlockAchievement('floor_4');
       if (state.floor >= 7 && typeof unlockAchievement === 'function') unlockAchievement('floor_7');
 
-      // Badan karakter disembunyikan di first-person; hanya tangan mengambil benda yang muncul!
+      // Tangan karakter asli Bima SELALU terlihat saat bermain (dengan animasi nafas, jalan, ambil & tembak!)
       if (typeof fpBody !== 'undefined') fpBody.visible = false;
-      if (typeof grabAnim !== 'undefined' && grabAnim.active) {
-        grabAnim.t += dt;
-        const gp = Math.min(1, grabAnim.t / grabAnim.dur);
-        const reach = Math.sin(gp * Math.PI);
-        fpGrabHand.visible = true;
-        fpGrabHand.position.set(0.30 - reach * 0.18, -0.32 + reach * 0.18, -0.34 - reach * 0.34);
-        fpGrabHand.rotation.set(-0.28 - reach * 0.45, 0.12 - reach * 0.2, 0.15);
-        if (gp >= 1) { grabAnim.active = false; fpGrabHand.visible = false; }
+      const showHands = (mode === 'PLAYING' && !state.hiding);
+      if (typeof fpGrabHand !== 'undefined') fpGrabHand.visible = showHands;
+      if (typeof fpLeftHand !== 'undefined') fpLeftHand.visible = showHands;
+      if (showHands) {
+        const swayX = Math.sin(elapsed * 1.9) * 0.006;
+        const swayY = Math.cos(elapsed * 2.8) * 0.005;
+        const isMoving = (Math.abs(joy.x) > 0.05 || Math.abs(joy.y) > 0.05 || keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD']);
+        const bobX = isMoving ? Math.sin(elapsed * (state.run ? 11.5 : 7.5)) * 0.014 : 0;
+        const bobY = isMoving ? Math.abs(Math.cos(elapsed * (state.run ? 11.5 : 7.5))) * 0.016 : 0;
+        const rec = (typeof pistolRecoil !== 'undefined' && state.hasPistol) ? pistolRecoil : 0;
+
+        if (typeof fpLeftHand !== 'undefined') {
+          fpLeftHand.position.set(_lhBase.x - swayX - bobX * 0.7, _lhBase.y + swayY - bobY, _lhBase.z);
+          fpLeftHand.rotation.set(-0.18 + bobY * 1.4, -0.12, -0.08);
+        }
+        if (typeof grabAnim !== 'undefined' && grabAnim.active) {
+          grabAnim.t += dt;
+          const gp = Math.min(1, grabAnim.t / grabAnim.dur);
+          const reach = Math.sin(gp * Math.PI);
+          fpGrabHand.position.set(_rhBase.x - reach * 0.16, _rhBase.y + reach * 0.14, _rhBase.z - reach * 0.30);
+          fpGrabHand.rotation.set(-0.20 - reach * 0.48, 0.10 - reach * 0.18, 0.08);
+          if (gp >= 1) grabAnim.active = false;
+        } else {
+          const pOffY = state.hasPistol ? 0.035 : 0;
+          const pOffZ = state.hasPistol ? -0.04 + rec * 0.065 : 0;
+          fpGrabHand.position.set(_rhBase.x + swayX + bobX, _rhBase.y + swayY - bobY + pOffY, _rhBase.z + pOffZ);
+          fpGrabHand.rotation.set(-0.20 + rec * 0.28 + bobY * 1.3, 0.10, 0.08);
+        }
       }
 
       // End mati terpleset / terjatuh telah dihapus.
@@ -7459,7 +8107,8 @@ window.__bootThreeGame(() => {
             elevLight.color.setHex(0xdbf4ff);
             elevLight.intensity = 1.25;
             const _newG = ghostPool[Math.max(0, state.floor - 2)];
-            toast(`Tiba di Lantai ${state.floor}! (+1 Hantu: ${_newG ? _newG.name : 'Baru'}) • Total: ${Math.max(0, state.floor - 1)} Hantu`);
+            const _fm = (typeof FLOOR_MISSIONS !== "undefined" && FLOOR_MISSIONS[state.floor]) ? FLOOR_MISSIONS[state.floor].theme : "Misi Baru";
+            toast(`Tiba di Lantai ${state.floor}: ${_fm} (0/4) • +1 Hantu: ${_newG ? _newG.name : "Baru"}`);
           }
         } else if (elevAnim.phase === 'exit') {
           elevDoorL.position.x = -0.71 - p * 0.95;
@@ -7473,6 +8122,40 @@ window.__bootThreeGame(() => {
             player.x = SPAWN.x; player.z = SPAWN.z; player.yaw = 0; player.pitch = 0;
           }
         }
+      }
+
+      // Animate locked doors swinging open/closed
+      if (typeof lockedDoors !== 'undefined') {
+        for (let i = 0; i < lockedDoors.length; i++) {
+          const d = lockedDoors[i];
+          d.animAngle = THREE.MathUtils.lerp(d.animAngle, d.targetAngle, Math.min(1, dt * 5.5));
+          d.pivot.rotation.y = d.animAngle;
+        }
+      }
+      // Subtle hover spin on keys, ammo & pistol pickup
+      if (typeof taskKeys !== 'undefined') {
+        for (let i = 0; i < taskKeys.length; i++) {
+          const k = taskKeys[i];
+          if (k.mesh && k.mesh.visible) { k.mesh.rotation.y += dt * 1.4; k.mesh.position.y = 0.35 + Math.sin(elapsed * 3 + i) * 0.06; }
+        }
+      }
+      if (typeof pistolPickup !== 'undefined' && pistolPickup && pistolPickup.mesh && pistolPickup.mesh.visible) {
+        pistolPickup.mesh.rotation.y += dt * 1.2;
+      }
+      if (typeof floorAmmoPickups !== 'undefined') {
+        for (let i = 0; i < floorAmmoPickups.length; i++) {
+          const a = floorAmmoPickups[i];
+          if (a.mesh && a.mesh.visible) a.mesh.rotation.y += dt * 1.0;
+        }
+      }
+      // Update 3D Pistol viewmodel in hand
+      if (typeof pistolVM !== 'undefined') {
+        pistolVM.visible = !!state.hasPistol && mode === 'PLAYING' && !state.hiding;
+        if (pistolRecoil > 0) pistolRecoil = Math.max(0, pistolRecoil - dt * 6.5);
+        if (pistolFlashT > 0) { pistolFlashT = Math.max(0, pistolFlashT - dt); _vmMuzzle.visible = true; }
+        else { _vmMuzzle.visible = false; }
+        pistolVM.position.z = -0.50 + pistolRecoil * 0.065;
+        pistolVM.rotation.x = pistolRecoil * 0.28;
       }
 
       // Animate Safe Zone sanctuary visuals (subtle emerald pulse & floating sign billboard)
@@ -7526,12 +8209,23 @@ window.__bootThreeGame(() => {
         const detectDist = baseDet * stealthMult;
         const fX = Math.sin(gh.mesh.rotation.y || 0), fZ = Math.cos(gh.mesh.rotation.y || 0);
         const dotFwd = gd > 0.001 ? ((dx / gd) * fX + (dz / gd) * fZ) : 1;
-        // Flash Stun freeze!
+        // Flash Stun / Pistol KO (pingsan 20 detik lalu bangun kembali)!
         if (gh.stunT && gh.stunT > 0) {
           gh.stunT = Math.max(0, gh.stunT - dt);
           gh.chasing = false;
           gh.aimT = 0;
-          gh.mesh.rotation.y += Math.sin(elapsed * 28 + gh.id) * 0.25 * dt;
+          if (gh.knockedOut) {
+            gh.mesh.rotation.x = THREE.MathUtils.lerp(gh.mesh.rotation.x, -Math.PI / 2, Math.min(1, dt * 8));
+            gh.mesh.position.y = THREE.MathUtils.lerp(gh.mesh.position.y, 0.28, Math.min(1, dt * 8));
+          } else {
+            gh.mesh.rotation.y += Math.sin(elapsed * 28 + gh.id) * 0.25 * dt;
+          }
+          if (gh.stunT <= 0 && gh.knockedOut) {
+            gh.knockedOut = false;
+            gh.mesh.rotation.x = 0;
+            gh.mesh.position.y = gh.koBaseY || 0;
+            toast(`⚠️ ${gh.name || 'Hantu'} kembali sadar dan bangun!`);
+          }
           continue;
         }
         // Sound Decoy lure (Koin Pengalih)!
@@ -7757,7 +8451,7 @@ window.__bootThreeGame(() => {
       // Update Minimap Blueprint ~12fps (zero FPS impact!)
       if (mode === 'PLAYING' && !state.respawning) runStats.sec += dt;
       _mmT += dt;
-      if (_mmT >= 0.08) { _mmT = 0; drawMinimap(); }
+      /* peta dihapus */
       const danger = state.inSafeZone ? 0 : Math.max(0, Math.min(1, 1 - minGhostDist / 15));
       document.getElementById('danger-fx').style.opacity = (danger * 0.85).toFixed(2);
       if (danger > 0.55 && Math.random() < dt * 1.4) sfx.heartbeat();
@@ -7911,85 +8605,52 @@ window.__bootThreeGame(() => {
   const droppedItems = [];
 
   function renderHotbar() {
-    if (!Array.isArray(state.inventory)) state.inventory = [null, null, null, null, null];
-    // Slot 1 selalu menjadi Senter yang bisa dipilih & dinyalakan/dimatikan!
-    for (let i = 0; i < 5; i++) {
-      const slotEl = document.getElementById(`hb-${i + 1}`);
-      const iconEl = document.getElementById(`hb-i${i + 1}`);
-      const lblEl  = document.getElementById(`hb-l${i + 1}`);
-      if (i === 0) {
-        if (slotEl) slotEl.classList.toggle('active', state.selectedSlot === 0);
-        if (iconEl) iconEl.textContent = '🔦';
-        if (lblEl)  lblEl.textContent  = state.flashOn ? 'Senter ON' : 'Senter OFF';
-        continue;
+    // Bar alat dihapus — status barang dipegang & pistol diperbarui di HUD chip
+    const _hc = document.getElementById('held-chip');
+    if (_hc) {
+      if (state.heldItem) {
+        _hc.classList.remove('hidden');
+        _hc.textContent = `${state.heldItem.icon || '📦'} Dipegang: ${state.heldItem.name}`;
+      } else {
+        _hc.classList.add('hidden');
       }
-      const item = state.inventory[i];
-      if (slotEl) slotEl.classList.toggle('active', state.selectedSlot === i);
-      if (iconEl) iconEl.textContent = item ? (item.icon || '📦') : '';
-      if (lblEl)  lblEl.textContent  = item ? (item.short || item.name.slice(0, 7)) : 'Kosong';
     }
-    const bar = document.getElementById('hb-actions');
-    const nm  = document.getElementById('hb-item-name');
-    const bU  = document.getElementById('hb-use');
-    const bD  = document.getElementById('hb-drop');
-    if (bar && mode === 'PLAYING' && state.selectedSlot === 0) {
-      bar.classList.add('show');
-      if (nm) nm.textContent = `🔦 Senter (${state.flashOn ? 'Menyala' : 'Mati'})`;
-      if (bU) { bU.disabled = false; bU.textContent = state.flashOn ? 'Matikan' : 'Nyalakan'; }
-      if (bD) bD.disabled = true;
+    const _ac = document.getElementById('ammo-chip');
+    const _shBtn = document.getElementById('t-shoot');
+    if (state.hasPistol) {
+      if (_ac) { _ac.classList.remove('hidden'); _ac.textContent = `🔫 Pistol: ${state.ammo || 0} peluru`; }
+      if (_shBtn) { _shBtn.classList.remove('hidden'); _shBtn.classList.toggle('empty', (state.ammo || 0) <= 0); }
     } else {
-      const sel = (state.selectedSlot >= 1 && state.selectedSlot < 5) ? state.inventory[state.selectedSlot] : null;
-      if (bar && sel && mode === 'PLAYING') {
-        bar.classList.add('show');
-        if (nm) nm.textContent = `${sel.icon || '📦'} ${sel.name}`;
-        if (bU) { bU.disabled = !sel.usable; bU.textContent = 'Pakai'; }
-        if (bD) bD.disabled = false;
-      } else if (bar) {
-        bar.classList.remove('show');
-      }
+      if (_ac) _ac.classList.add('hidden');
+      if (_shBtn) _shBtn.classList.add('hidden');
     }
   }
 
   function addItemToInventory(item) {
-    if (!Array.isArray(state.inventory)) state.inventory = [null, null, null, null, null];
-    // Slot 1 dicadangkan untuk Senter; barang masuk ke Slot 2–5
-    let emptyIdx = -1;
-    for (let k = 1; k < 5; k++) { if (!state.inventory[k]) { emptyIdx = k; break; } }
-    if (emptyIdx === -1) {
-      toast('Semua 5 slot peralatan penuh! Buang 1 alat dulu.');
-      return false;
+    // Jika sudah memegang barang lain, taruh dulu barang lama di lantai (tukar barang)
+    if (state.heldItem) {
+      const old = state.heldItem;
+      const dx = -Math.sin(player.yaw) * 1.1;
+      const dz = -Math.cos(player.yaw) * 1.1;
+      spawnDroppedMesh(old, player.x + dx, player.z + dz);
+      toast(`Menukar ${old.name} dengan ${item.name}`);
     }
-    state.inventory[emptyIdx] = item;
-    if (state.selectedSlot === -1) state.selectedSlot = emptyIdx;
+    state.heldItem = item;
     renderHotbar();
     saveGameState();
     return true;
   }
 
-  function selectHotbarSlot(slotNum) {
-    const idx = slotNum - 1;
-    if (idx < 0 || idx > 4) return;
-    state.selectedSlot = (state.selectedSlot === idx) ? -1 : idx;
-    sfx.click();
-    renderHotbar();
-    const it = state.inventory[idx];
-    if (state.selectedSlot === idx) {
-      toast(it ? `${it.name} dipilih (Pakai / Buang)` : `Slot ${slotNum} masih kosong`);
-    }
-  }
+  function selectHotbarSlot() {}
 
   function useSelectedItem() {
-    const idx = state.selectedSlot;
-    if (idx === 0) { toggleFlash(); sfx.click(); renderHotbar(); return; }
-    if (idx < 1 || idx > 4) return;
-    const it = state.inventory[idx];
+    const it = state.heldItem;
     if (!it) return;
-    if (!it.usable) { toast(`${it.name} tidak bisa dipakai langsung.`); return; }
+    if (!it.usable) { toast(`${it.name} dipakai lewat tombol Tangan pada pintu/objek.`); return; }
 
     if (it.kind === 'revivekit') {
       if (_reviveAnim.active) return;
-      state.inventory[idx] = null;
-      if (state.selectedSlot === idx) state.selectedSlot = -1;
+      state.heldItem = null;
       renderHotbar();
       _reviveAnim = { active: true, t: 0, dur: 1.85, baseY: player.y };
       triggerGrabAnim();
@@ -8004,15 +8665,11 @@ window.__bootThreeGame(() => {
     } else if (it.kind === 'bandage') {
       if (state.hp >= 100) { toast('Darahmu sudah penuh (100%).'); return; }
       state.hp = Math.min(100, state.hp + 45);
-      state.inventory[idx] = null;
-      state.selectedSlot = -1;
+      state.heldItem = null;
       playReviveSound();
-      renderHotbar();
-      updateHUD();
-      saveGameState();
+      renderHotbar(); updateHUD(); saveGameState();
       toast(`Perban digunakan! Darah +45 (Sekarang: ${Math.round(state.hp)})`);
     } else if (it.kind === 'coin') {
-      // Throw sound decoy forward ~7.5m to lure nearby ghosts away for 5.5s!
       const fx = -Math.sin(player.yaw) * 7.5;
       const fz = -Math.cos(player.yaw) * 7.5;
       const tx = Math.max(-33, Math.min(33, player.x + fx));
@@ -8027,12 +8684,11 @@ window.__bootThreeGame(() => {
       soundDecoy = { x: tx, z: tz, t: 5.5, mesh: grp, ring: ringM };
       runStats.coins++;
       if (typeof unlockAchievement === 'function') unlockAchievement('coin_trick');
-      state.inventory[idx] = null; state.selectedSlot = -1;
+      state.heldItem = null;
       try { sfx.playCoinClink(); } catch {}
       renderHotbar(); saveGameState();
       toast('🪙 Koin dilempar! Hantu terdekat terpancing ke arah suara.');
     } else if (it.kind === 'stun') {
-      // Blinding flash burst freezing all nearby ghosts for 3.0 seconds!
       let hitCount = 0;
       for (const gh of ghostPool) {
         if (!gh.mesh.visible) continue;
@@ -8045,93 +8701,32 @@ window.__bootThreeGame(() => {
       player.shake = 0.25;
       runStats.stuns++;
       if (typeof unlockAchievement === 'function') unlockAchievement('first_stun');
-      state.inventory[idx] = null; state.selectedSlot = -1;
+      state.heldItem = null;
       renderHotbar(); saveGameState();
       toast(hitCount > 0 ? `⚡ Flash Stun! ${hitCount} hantu membeku 3 detik!` : '⚡ Flash meledak, tapi tidak ada hantu di dekatmu.');
-    } else if (it.kind === 'note') {
-      toast(`Catatan: ${it.name}`);
-    } else {
-      toast(`Menggunakan ${it.name}`);
     }
   }
 
   function dropSelectedItem() {
-    const idx = state.selectedSlot;
-    if (idx < 1 || idx > 4) {
-      if (idx === 0) toast('Senter tidak bisa dibuang.');
+    const it = state.heldItem;
+    if (!it) {
+      toast('Tidak ada barang yang sedang dipegang untuk dibuang.');
       return;
     }
-    const it = state.inventory[idx];
-    if (!it) return;
-    // Hapus item dari slot & update hotbar SEGERA agar UI selalu responsif
-    state.inventory[idx] = null;
-    state.selectedSlot = -1;
+    state.heldItem = null;
     renderHotbar();
     try {
-      // Letakkan objek 3D di lantai tepat di depan pemain agar bisa diambil kembali
       const dx = -Math.sin(player.yaw) * 1.65;
       const dz = -Math.cos(player.yaw) * 1.65;
-      const px = player.x + dx, pz = player.z + dz;
-      const dg = new THREE.Group();
-      const col = it.kind === 'revivekit' ? 0x22c55e : (it.kind === 'bandage' ? 0xf87171 : 0xeab308);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.34), mkFastMat({ color: col }));
-      box.position.y = 0.14; dg.add(box);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.36, 14), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
-      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; dg.add(ring);
-      dg.position.set(px, 0, pz);
-      scene.add(dg);
-      droppedItems.push({ x: px, z: pz, item: it, mesh: dg });
+      spawnDroppedMesh(it, player.x + dx, player.z + dz);
     } catch (err) {
       console.warn('Drop mesh error:', err);
     }
     try { sfx.click(); } catch {}
     saveGameState();
-    toast(`${it.name} dibuang ke lantai.`);
+    toast(`🗑️ ${it.name} dibuang ke lantai.`);
   }
 
-  for (let i = 1; i <= 5; i++) {
-    const _el = document.getElementById(`hb-${i}`);
-    if (_el) {
-      let _lastTap = 0;
-      const _tap = (e) => {
-        e.stopPropagation();
-        if (e.type === 'pointerup') e.preventDefault();
-        const n = performance.now();
-        if (n - _lastTap < 200) return;
-        _lastTap = n;
-        try { sfx.init(); } catch {}
-        selectHotbarSlot(i);
-      };
-      _el.addEventListener('pointerup', _tap);
-      _el.addEventListener('click', _tap);
-    }
-  }
-  function bindActionBtn(el, fn) {
-    if (!el) return;
-    let lastFire = 0;
-    const run = (e) => {
-      if (e) { e.stopPropagation(); if (e.type === 'pointerup') e.preventDefault(); }
-      if (el.disabled) return;
-      const now = performance.now();
-      if (now - lastFire < 220) return;
-      lastFire = now;
-      try { sfx.init(); } catch {}
-      fn();
-    };
-    el.addEventListener('pointerup', run);
-    el.addEventListener('click', run);
-  }
-  bindActionBtn(document.getElementById('hb-use'), useSelectedItem);
-  bindActionBtn(document.getElementById('hb-drop'), dropSelectedItem);
-  const _mmWrap = document.getElementById('minimap-wrap');
-  if (_mmWrap) {
-    _mmWrap.addEventListener('click', (e) => {
-      e.stopPropagation();
-      _mmWrap.classList.toggle('collapsed');
-      const lbl = document.getElementById('minimap-lbl');
-      if (lbl) lbl.textContent = _mmWrap.classList.contains('collapsed') ? '🗺 +DENAH' : '🗺 DENAH';
-    });
-  }
 
   window.addEventListener('keydown', (e) => {
     if (mode !== 'PLAYING') return;
@@ -8184,8 +8779,8 @@ window.__bootThreeGame(() => {
     { id: 't-crouch',     name: 'Tombol Jongkok' },
     { id: 't-jump',       name: 'Tombol Lompat' },
     { id: 't-act',        name: 'Tombol Aksi' },
-    { id: 'hotbar',       name: 'Hotbar Alat' },
-    { id: 'minimap-wrap', name: 'Peta Mini' }
+    { id: 't-drop',       name: 'Tombol Buang' },
+    { id: 't-shoot',      name: 'Tombol Tembak' },
   ];
   let ctrlLayout = {};
   try { ctrlLayout = JSON.parse(localStorage.getItem(CTRL_KEY) || '{}') || {}; } catch { ctrlLayout = {}; }
