@@ -681,23 +681,54 @@
 <div id="toast" class="hidden"></div>
 <div id="modal-bg" class="hidden"><div id="modal-card"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-  if (typeof THREE === 'undefined') {
-    document.addEventListener('DOMContentLoaded', function() {
+  window.__bootThreeGame = function(initFn) {
+    var cdns = [
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://unpkg.com/three@0.128.0/build/three.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+    ];
+    function showNetHint(msg) {
       var m = document.getElementById('menu');
-      if (m) {
-        var w = document.createElement('div');
-        w.style.cssText = 'background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:10px;margin-top:12px;font-size:13px;max-width:420px;';
-        w.textContent = 'Gagal memuat Three.js dari CDN. Pastikan koneksi internet aktif saat membuka game ini.';
-        m.appendChild(w);
+      if (!m || document.getElementById('__cdn_hint')) return;
+      var w = document.createElement('div');
+      w.id = '__cdn_hint';
+      w.style.cssText = 'position:relative;z-index:45;margin-top:10px;background:rgba(15,23,42,0.92);border:1px solid rgba(248,113,113,0.5);color:#fecaca;padding:8px 12px;border-radius:8px;font-size:11px;max-width:340px;line-height:1.4;';
+      w.textContent = msg;
+      m.appendChild(w);
+    }
+    function loadOptionalGLTF(done) {
+      var gs = document.createElement('script');
+      gs.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+      gs.onload = done;
+      gs.onerror = done;
+      document.head.appendChild(gs);
+    }
+    function tryLoad(idx) {
+      if (typeof THREE !== 'undefined') { loadOptionalGLTF(initFn); return; }
+      if (idx >= cdns.length) {
+        showNetHint('Three.js belum termuat. Buka file ini lewat Chrome/GitHub Pages dengan koneksi internet aktif.');
+        return;
       }
-    });
-  }
+      var s = document.createElement('script');
+      s.src = cdns[idx];
+      s.crossOrigin = 'anonymous';
+      s.onload = function() {
+        if (typeof THREE !== 'undefined') loadOptionalGLTF(initFn);
+        else tryLoad(idx + 1);
+      };
+      s.onerror = function() { tryLoad(idx + 1); };
+      document.head.appendChild(s);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() { tryLoad(0); });
+    } else {
+      tryLoad(0);
+    }
+  };
 </script>
 <script>
-(() => {
+window.__bootThreeGame(() => {
   'use strict';
 
   /* =========================================================
@@ -4915,7 +4946,7 @@
   }
   if (document.readyState === 'complete' || document.readyState === 'interactive') startMainLoop();
   else window.addEventListener('load', startMainLoop);
-})();
+});
 </script>
 <script>
   window.addEventListener('error', function(e) {
