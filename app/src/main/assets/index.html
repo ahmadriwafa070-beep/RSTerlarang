@@ -227,8 +227,8 @@
     text-shadow: 0 0 26px rgba(94, 234, 212, 0.28), 0 0 28px rgba(200, 37, 45, 0.55), 0 8px 22px rgba(0,0,0,0.95);
   }
   .subtitle { margin: 12px 0 24px; max-width: 440px; font-size: clamp(13px, 1.8vw, 15px); line-height: 1.55; color: #b6c4cf; }
-  .menu-btns { display: flex; flex-direction: column; gap: 9px; width: min(300px, 84vw); }
-  .mbtn {
+  .menu-btns { position: relative; z-index: 40; pointer-events: auto; display: flex; flex-direction: column; gap: 9px; width: min(300px, 84vw); }
+  .mbtn { pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: rgba(255,255,255,0.12);
     border: 1px solid rgba(255,255,255,0.16); background: rgba(8, 13, 20, 0.76);
     color: var(--text); padding: 12px 18px; border-radius: 9px;
     font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
@@ -568,7 +568,7 @@
     .title { font-size: clamp(1.4rem, 7.2vw, 2rem); }
     .subtitle { font-size: 11px; line-height: 1.38; margin: 6px 0 12px; }
     .menu-btns { gap: 7px; width: min(280px, 92vw); }
-    .mbtn { padding: 9px 14px; font-size: 11.5px; letter-spacing: 0.1em; }
+    .mbtn { pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: rgba(255,255,255,0.12); padding: 9px 14px; font-size: 11.5px; letter-spacing: 0.1em; }
     .menu-foot { font-size: 9.5px; margin-top: 10px; }
   }
   @media (max-height: 460px) {
@@ -577,20 +577,28 @@
     .title { font-size: 1.45rem; }
     .subtitle { font-size: 10.5px; line-height: 1.32; margin: 5px 0 10px; max-width: 520px; }
     .menu-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(520px, 92vw); }
-    .mbtn { padding: 8px 12px; font-size: 10.5px; }
+    .mbtn { pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: rgba(255,255,255,0.12); padding: 8px 12px; font-size: 10.5px; }
     .menu-foot { display: none; }
+  }
+
+  /* === COLOR GRADING SINEMATIK HOROR === */
+  #color-grade {
+    position: fixed; inset: 0; pointer-events: none; z-index: 6;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(160,210,255,0.03) 0%, rgba(4,12,24,0.22) 72%, rgba(0,2,6,0.52) 100%),
+      linear-gradient(180deg, rgba(14,42,68,0.12) 0%, rgba(0,0,0,0.0) 48%, rgba(4,24,28,0.14) 100%);
+    mix-blend-mode: soft-light;
+  }
+  canvas#c {
+    filter: contrast(1.12) saturate(0.84) brightness(1.03);
   }
 </style>
 </head>
 <body>
-  <h1 class="ls-title">RUMAH SAKIT<br>TERLARANG</h1>
-  <div class="ls-bar-wrap"><div class="ls-bar" id="ls-bar"></div></div>
-  <div class="ls-status"><span id="ls-msg">Memuat rumah sakit...</span><span class="ls-pct" id="ls-pct">0%</span></div>
-  <div class="ls-tip" id="ls-tip">Tips: Bersembunyi di lemari sebelum hantu mengejar agar ia tidak melihatmu masuk.</div>
-</div>
 
 <canvas id="c"></canvas>
 <div id="rain-lens"></div>
+<div id="color-grade"></div>
 <div id="vignette"></div>
 <div id="danger-fx"></div>
 <div id="flash-fx"></div>
@@ -873,6 +881,7 @@
     chIdx: 0,
     chClue: 0,
     chClueTotal: 4,
+    // Lantai 1 (Ch 1) paling mudah = 4 tugas; naik drastis di Lantai 2–7 / Ch 2–20!
     floor: 1, // 1..7 (Lantai 1 = 0 hantu, Lantai 2 = 1 hantu, ..., Lantai 7 = 6 hantu!)
     targetX: 0,
     targetZ: 28,
@@ -1224,7 +1233,7 @@
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.24;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -2303,6 +2312,512 @@
     return grp;
   }
 
+  // === PLANG NAMA RUANGAN & PROPERTI 3D SESUAI FUNGSI RUANGAN ===
+  const roomSignRegistry = [];
+  function makeRoomSign(text, x, y, z, rotY = 0, accent = '#5eead4') {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#09111a'; g.fillRect(0, 0, 512, 128);
+    g.strokeStyle = accent; g.lineWidth = 6; g.strokeRect(6, 6, 500, 116);
+    g.fillStyle = '#f8fafc'; g.font = 'bold 42px Inter, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(cv);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: new THREE.Color(accent), emissiveMap: tex, emissiveIntensity: 0.35, roughness: 0.5 });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 0.08), mat);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotY;
+    scene.add(mesh);
+    roomSignRegistry.push({ mesh, cv, g, tex, accent });
+    return mesh;
+  }
+
+  // Plang nama ruangan di setiap sayap rumah sakit
+  makeRoomSign('LOBI UTAMA',       0,   3.35,  24.0, 0,            '#5eead4');
+  makeRoomSign('RUANG UGD',      -11.2, 3.2,    8.0, Math.PI / 2,  '#f87171');
+  makeRoomSign('BANGSAL RAWAT',   11.2, 3.2,    8.0, -Math.PI / 2, '#34d399');
+  makeRoomSign('APOTEK TUA',     -11.2, 3.2,   -8.0, Math.PI / 2,  '#fbbf24');
+  makeRoomSign('RUANG OPERASI',   11.2, 3.2,   -8.0, -Math.PI / 2, '#38bdf8');
+  makeRoomSign('KAMAR JENAZAH',  -11.2, 3.2,  -26.0, Math.PI / 2,  '#94a3b8');
+  makeRoomSign('RUANG PENDINGIN', 11.2, 3.2,  -26.0, -Math.PI / 2, '#60a5fa');
+  makeRoomSign('LIFT • DARURAT',   0,   3.45, -39.5, 0,            '#fbbf24');
+
+  const _steelM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.8 });
+  const _darkM  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.25 });
+  const _sheetM = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 });
+  const _bloodM = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.65 });
+  const _woodM  = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.85 });
+
+  // 1) RUANG OPERASI (Timur, x:16, z:-8): Meja operasi + Lampu bedah gantung + Troli alat + Tabung oksigen
+  const opGroup = new THREE.Group();
+  opGroup.position.set(16.5, 0, -8);
+  const opBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.72, 0.7), _steelM); opBase.position.y = 0.36; opGroup.add(opBase);
+  const opTop  = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 2.35), _sheetM); opTop.position.y = 0.82; opTop.castShadow = true; opGroup.add(opTop);
+  const opStain= new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.9), _bloodM); opStain.rotation.x = -Math.PI/2; opStain.position.set(0, 0.895, -0.1); opGroup.add(opStain);
+  const opLampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.5, 10), _steelM); opLampPole.position.set(0, 3.1, 0); opGroup.add(opLampPole);
+  const opLampDish = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 0.18, 16), _steelM); opLampDish.position.set(0, 2.35, 0); opGroup.add(opLampDish);
+  const opLampBulb = new THREE.Mesh(new THREE.CircleGeometry(0.48, 16), new THREE.MeshBasicMaterial({ color: 0xe0f2fe })); opLampBulb.rotation.x = Math.PI/2; opLampBulb.position.set(0, 2.25, 0); opGroup.add(opLampBulb);
+  const opLampLight = new THREE.PointLight(0xdbeafe, 2.2, 8.5, 1.7); opLampLight.position.set(0, 2.15, 0); opGroup.add(opLampLight);
+  const o2Tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.25, 12), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.6 })); o2Tank.position.set(1.6, 0.63, -0.8); opGroup.add(o2Tank);
+  const opTray = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.78, 0.45), _steelM); opTray.position.set(-1.35, 0.39, 0.6); opGroup.add(opTray);
+  scene.add(opGroup);
+
+  // 2) RUANG UGD (Barat, x:-16, z:8): Brankar pasien + Tiang infus + Monitor
+  const ugdGroup = new THREE.Group();
+  ugdGroup.position.set(-16.5, 0, 8);
+  const brankar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 2.1), _sheetM); brankar.position.set(0, 0.76, 0); ugdGroup.add(brankar);
+  const bFrame  = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.7, 1.9), _steelM); bFrame.position.set(0, 0.35, 0); ugdGroup.add(bFrame);
+  const ivPole  = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 8), _steelM); ivPole.position.set(0.85, 0.95, -0.5); ugdGroup.add(ivPole);
+  const ivBag   = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.06), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.75 })); ivBag.position.set(0.85, 1.72, -0.5); ugdGroup.add(ivBag);
+  const monBox  = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.28), _darkM); monBox.position.set(-1.05, 1.15, -0.6); ugdGroup.add(monBox);
+  const monScr  = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), new THREE.MeshBasicMaterial({ color: 0x22c55e })); monScr.position.set(-1.05, 1.15, -0.45); ugdGroup.add(monScr);
+  scene.add(ugdGroup);
+
+  // 3) BANGSAL RAWAT (Timur, x:16, z:8): 2 Tempat tidur pasien + Tirai biru
+  const wardGroup = new THREE.Group();
+  wardGroup.position.set(16.5, 0, 8);
+  [-1.2, 1.2].forEach(oz => {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.52, 2.0), _sheetM); bed.position.set(0.6, 0.36, oz); wardGroup.add(bed);
+    const hb  = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.1), _steelM); hb.position.set(0.6, 0.5, oz - 1.0); wardGroup.add(hb);
+  });
+  const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  curtain.position.set(0.2, 1.3, 0); wardGroup.add(curtain);
+  scene.add(wardGroup);
+
+  // 4) APOTEK TUA (Barat, x:-16, z:-8): Rak obat tinggi + botol-botol warna-warni
+  const pharmGroup = new THREE.Group();
+  pharmGroup.position.set(-17.8, 0, -8);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.5, 3.4), _woodM); shelf.position.y = 1.25; pharmGroup.add(shelf);
+  const bCols = [0xef4444, 0xf59e0b, 0x3b82f6, 0x10b981];
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 7; i++) {
+      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 8), new THREE.MeshStandardMaterial({ color: bCols[(row + i) % 4], roughness: 0.25 }));
+      bt.position.set(0.32, 0.65 + row * 0.68, -1.2 + i * 0.4);
+      pharmGroup.add(bt);
+    }
+  }
+  scene.add(pharmGroup);
+
+  // 5) KAMAR JENAZAH (Barat Utara, x:-14, z:-26): Lemari pendingin laci besi bernomor
+  const morgueGroup = new THREE.Group();
+  morgueGroup.position.set(-16.2, 0, -26);
+  const wallCab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 3.6), _steelM); wallCab.position.y = 1.2; morgueGroup.add(wallCab);
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 3; c++) {
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.34), _darkM);
+      handle.position.set(0.74, 0.65 + r * 0.95, -1.1 + c * 1.1);
+      morgueGroup.add(handle);
+    }
+  }
+  scene.add(morgueGroup);
+
+  // 6) RUANG PENDINGIN (Timur Utara, x:14, z:-26): Rak baja + cahaya biru beku
+  const coolGroup = new THREE.Group();
+  coolGroup.position.set(16.2, 0, -26);
+  const coolUnit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 2.8), _steelM); coolUnit.position.y = 1.1; coolGroup.add(coolUnit);
+  const coolLight = new THREE.PointLight(0x93c5fd, 1.8, 7.5, 1.8); coolLight.position.set(-0.9, 2.2, 0); coolGroup.add(coolLight);
+  scene.add(coolGroup);
+
+  // === BENDA RUSAK: LAMPU GANTUNG BERAYUN, PERABOT TERBALIK & JUMPSCARE BAYANGAN ===
+  const hangingLamps = [];
+  const _wireMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+  const _lampCageMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.7 });
+  [
+    [ 0.0,  16.0,  0.14],
+    [-4.2,   2.0, -0.18],
+    [ 4.2,  -6.0,  0.22],
+    [ 0.0, -18.0, -0.16],
+    [-12.0,-24.0,  0.20]
+  ].forEach(([lx, lz, tilt], idx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(lx, 4.15, lz);
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.35, 6), _wireMat);
+    wire.position.set(0, -0.68, 0);
+    pivot.add(wire);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 0.24), _lampCageMat);
+    housing.position.set(0, -1.35, 0);
+    housing.rotation.z = tilt;
+    pivot.add(housing);
+    const tubeMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe });
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.06, 0.10), tubeMat);
+    tube.position.set(0, -1.42, 0);
+    tube.rotation.z = tilt;
+    pivot.add(tube);
+    const pLight = new THREE.PointLight(0xcfe8ff, 1.1, 8.5, 1.8);
+    pLight.position.set(0, -1.55, 0);
+    pivot.add(pLight);
+    scene.add(pivot);
+    hangingLamps.push({ pivot, tubeMat, light: pLight, phase: idx * 1.4, baseTilt: tilt });
+  });
+
+  // Perabot rumah sakit rusak / terbalik di lantai koridor
+  [
+    [-3.6,  11.5, 0.4,  0.32],
+    [ 3.8,   4.0,-0.8, -0.45],
+    [-2.8, -11.0, 1.1,  0.38],
+    [ 3.4, -22.5,-0.5, -0.35]
+  ].forEach(([dx, dz, ry, rz]) => {
+    const debris = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.08, 0.62), _darkM);
+    top.position.set(0, 0.45, 0); debris.add(top);
+    [[-0.42,-0.22],[0.42,-0.22],[-0.42,0.22],[0.42,0.22]].forEach(([lx,lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.06), _steelM);
+      leg.position.set(lx, 0.22, lz); debris.add(leg);
+    });
+    debris.position.set(dx, 0.04, dz);
+    debris.rotation.set(rz * 0.6, ry, rz);
+    scene.add(debris);
+  });
+
+  // === PERBANYAK BARANG-BARANG RUSAK DI SELURUH RUMAH SAKIT ===
+  const _boxMat  = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.92 });
+  const _tileMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 });
+  const _warnMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
+
+  // Kardus & peti medis robek / berserakan
+  [
+    [-4.8, 29.0, 0.5], [ 5.2, 26.5,-0.7], [-6.1, 14.2, 0.9], [ 6.4, 12.0,-0.4],
+    [-14.5, 4.8, 1.2], [14.8,  3.5,-0.8], [-13.2,-12.5, 0.3], [13.5,-13.0,-1.1],
+    [-9.5, -21.0, 0.6], [ 8.8,-23.0,-0.9], [-3.2,-31.5, 0.2], [ 3.8,-33.0,-0.5]
+  ].forEach(([bx, bz, ry], i) => {
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.58 + (i%2)*0.22, 0.42 + (i%3)*0.12, 0.52), _boxMat);
+    cr.position.set(bx, 0.22, bz);
+    cr.rotation.set((i%2===0?0.12:-0.08), ry, (i%3===0?0.18:-0.1));
+    cr.castShadow = true; cr.receiveShadow = true;
+    scene.add(cr);
+  });
+
+  // Pecahan plafon / ubin jatuh di lantai
+  for (let i = 0; i < 24; i++) {
+    const tx = ((i * 7.3) % 34) - 17;
+    const tz = 30 - ((i * 5.9) % 62);
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(0.45 + (i%3)*0.18, 0.04, 0.38 + (i%2)*0.2), _tileMat);
+    tile.position.set(tx, 0.025, tz);
+    tile.rotation.set(0.04, i * 0.85, 0.05);
+    tile.receiveShadow = true;
+    scene.add(tile);
+  }
+
+  // Lemari besi & rak jatuh miring
+  [
+    [-8.8,  20.0, 0.2,  1.25],
+    [ 9.2,  18.5,-0.4, -1.28],
+    [-10.5, -2.5, 0.6,  1.30],
+    [10.2, -16.0,-0.3, -1.26]
+  ].forEach(([cx, cz, ry, rz]) => {
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.85, 0.55), _darkM);
+    cab.position.set(cx, 0.42, cz);
+    cab.rotation.set(0.1, ry, rz);
+    cab.castShadow = true; cab.receiveShadow = true;
+    scene.add(cab);
+  });
+
+  // Tiang infus roboh & papan peringatan lantai basah terbalik
+  [
+    [-2.5, 21.5, 0.7], [ 2.8,  8.5,-0.9], [-5.2,-15.5, 1.3], [ 4.9,-28.0,-0.6]
+  ].forEach(([px, pz, ry]) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.85, 6), _steelM);
+    pole.position.set(px, 0.06, pz);
+    pole.rotation.set(Math.PI / 2, ry, 0.12);
+    scene.add(pole);
+  });
+  [[-1.9, 27.5, 0.4], [2.4, 15.0, -0.5], [-2.2, -2.5, 0.9]].forEach(([wx, wz, ry]) => {
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.06), _warnMat);
+    sign.position.set(wx, 0.08, wz);
+    sign.rotation.set(1.22, ry, 0.15);
+    scene.add(sign);
+  });
+
+  // === PENGISIAN ALAT LENGKAP SETIAP RUANGAN AGAR TIDAK KOSONG ===
+  const _tealM   = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.48, metalness: 0.35 });
+  const _redBoxM = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.52, metalness: 0.25 });
+  const _blueM   = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.6 });
+  const _glassM  = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.36, roughness: 0.15 });
+  const _greenS  = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+
+  // LOBI UTAMA: Meja resepsionis, monitor, kursi tunggu berjejer, tong sampah
+  const lobbyG = new THREE.Group();
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.08, 0.88), _woodM); desk.position.set(0, 0.54, 29.5); desk.castShadow = true; lobbyG.add(desk);
+  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(5.35, 0.08, 0.98), _steelM); deskTop.position.set(0, 1.1, 29.5); lobbyG.add(deskTop);
+  [-1.2, 1.1].forEach(ox => {
+    const mon = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.08), _darkM); mon.position.set(ox, 1.38, 29.5); lobbyG.add(mon);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.3), _greenS); scr.position.set(ox, 1.38, 29.55); lobbyG.add(scr);
+  });
+  // Kursi tunggu kiri & kanan lobi
+  [-7.2, 7.2].forEach(sx => {
+    for (let i = 0; i < 4; i++) {
+      const ch = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.52), _tealM); ch.position.set(sx, 0.28, 26.5 + i * 1.15); lobbyG.add(ch);
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.52, 0.52), _tealM); bk.position.set(sx + (sx < 0 ? -0.25 : 0.25), 0.65, 26.5 + i * 1.15); lobbyG.add(bk);
+    }
+  });
+  const binL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.68, 12), _steelM); binL.position.set(-3.1, 0.34, 29.5); lobbyG.add(binL);
+  const binR = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.68, 12), _redBoxM); binR.position.set(3.1, 0.34, 29.5); lobbyG.add(binR);
+  scene.add(lobbyG);
+
+  // RUANG UGD: Tambahan brankar, troli darurat merah, kursi roda, meja perawat
+  const ugdExtra = new THREE.Group();
+  [[-19.2, 11.2], [-19.2, 5.2]].forEach(([bx, bz]) => {
+    const br = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.14, 1.95), _sheetM); br.position.set(bx, 0.72, bz); ugdExtra.add(br);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.68, 1.75), _steelM); fr.position.set(bx, 0.34, bz); ugdExtra.add(fr);
+  });
+  const crashCart = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.05, 0.52), _redBoxM); crashCart.position.set(-14.2, 0.52, 10.6); ugdExtra.add(crashCart);
+  const wChair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.52, 0.58), _blueM); wChair.position.set(-14.4, 0.38, 5.4); ugdExtra.add(wChair);
+  const wWheelL = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 8, 16), _darkM); wWheelL.rotation.y = Math.PI/2; wWheelL.position.set(-14.72, 0.28, 5.4); ugdExtra.add(wWheelL);
+  const wWheelR = wWheelL.clone(); wWheelR.position.x = -14.08; ugdExtra.add(wWheelR);
+  const nurseDesk = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.88, 0.7), _woodM); nurseDesk.position.set(-16.2, 0.44, 12.2); ugdExtra.add(nurseDesk);
+  scene.add(ugdExtra);
+
+  // BANGSAL RAWAT: Tambahan ranjang pasien, bantal, meja nakas, kursi pengunjung, lemari
+  const wardExtra = new THREE.Group();
+  [[19.2, 11.4], [19.2, 5.0]].forEach(([bx, bz]) => {
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.52, 2.0), _sheetM); bd.position.set(bx, 0.36, bz); wardExtra.add(bd);
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); pl.position.set(bx, 0.68, bz - 0.72); wardExtra.add(pl);
+    const nk = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.65, 0.44), _woodM); nk.position.set(bx - 0.88, 0.33, bz - 0.6); wardExtra.add(nk);
+    const iv = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.85, 6), _steelM); iv.position.set(bx - 0.75, 0.92, bz + 0.55); wardExtra.add(iv);
+  });
+  const wCab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.1, 0.55), _steelM); wCab.position.set(16.2, 1.05, 12.4); wardExtra.add(wCab);
+  const vChair = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.46, 0.48), _tealM); vChair.position.set(14.5, 0.24, 10.2); wardExtra.add(vChair);
+  scene.add(wardExtra);
+
+  // APOTEK TUA: 2 rak obat tambahan penuh botol + meja racik apoteker + lemari narkotika
+  const pharmExtra = new THREE.Group();
+  [[-15.2, -10.8], [-19.4, -5.2]].forEach(([rx, rz]) => {
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.52), _woodM); sh.position.set(rx, 1.2, rz); pharmExtra.add(sh);
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 6; i++) {
+        const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), new THREE.MeshStandardMaterial({ color: bCols[(r + i) % 4] }));
+        bt.position.set(rx - 1.0 + i * 0.4, 0.62 + r * 0.68, rz + 0.28); pharmExtra.add(bt);
+      }
+    }
+  });
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.95, 0.72), _woodM); counter.position.set(-15.5, 0.48, -6.2); pharmExtra.add(counter);
+  const safeBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.88, 0.56), _darkM); safeBox.position.set(-19.2, 0.44, -10.6); pharmExtra.add(safeBox);
+  scene.add(pharmExtra);
+
+  // RUANG OPERASI: Mesin anestesi, monitor EKG, lemari instrumen kaca, 2 troli baja, tabung O2
+  const opExtra = new THREE.Group();
+  const anesth = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.35, 0.62), _steelM); anesth.position.set(14.0, 0.68, -9.8); opExtra.add(anesth);
+  const ekgScr = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.34), _greenS); ekgScr.position.set(14.0, 1.15, -9.47); opExtra.add(ekgScr);
+  const instCab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.15, 0.48), _glassM); instCab.position.set(18.6, 1.08, -11.4); opExtra.add(instCab);
+  const instFrame = new THREE.Mesh(new THREE.BoxGeometry(1.86, 2.2, 0.12), _steelM); instFrame.position.set(18.6, 1.1, -11.65); opExtra.add(instFrame);
+  const tray2 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.82, 0.48), _steelM); tray2.position.set(18.9, 0.41, -6.2); opExtra.add(tray2);
+  const washBasin = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.85, 12), _steelM); washBasin.position.set(14.2, 0.42, -5.2); opExtra.add(washBasin);
+  scene.add(opExtra);
+
+  // KAMAR JENAZAH: Meja otopsi baja di tengah + troli + lemari pendingin kedua + ember stainless
+  const morgueExtra = new THREE.Group();
+  const autopsyTop = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 2.35), _steelM); autopsyTop.position.set(-13.8, 0.86, -26.0); morgueExtra.add(autopsyTop);
+  const autopsyPed = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.82, 0.72), _darkM); autopsyPed.position.set(-13.8, 0.41, -26.0); morgueExtra.add(autopsyPed);
+  const cab2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.3, 1.15), _steelM); cab2.position.set(-14.2, 1.15, -29.6); morgueExtra.add(cab2);
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.36, 12), _steelM); bucket.position.set(-12.6, 0.18, -24.5); morgueExtra.add(bucket);
+  const mTray = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.85, 0.46), _steelM); mTray.position.set(-15.2, 0.42, -23.4); morgueExtra.add(mTray);
+  scene.add(morgueExtra);
+
+  // RUANG PENDINGIN: 3 rak pendingin bertingkat + kotak sampel bio-medis + kompresor
+  const coolExtra = new THREE.Group();
+  [[13.6, -29.2], [17.8, -29.2]].forEach(([cx, cz]) => {
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.2, 0.62), _steelM); rack.position.set(cx, 1.1, cz); coolExtra.add(rack);
+    for (let i = 0; i < 3; i++) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.42), i % 2 === 0 ? _blueM : _redBoxM);
+      box.position.set(cx - 0.55 + i * 0.55, 0.7 + (i%2)*0.75, cz + 0.36); coolExtra.add(box);
+    }
+  });
+  const comp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 1.2), _darkM); comp.position.set(17.5, 0.75, -22.8); coolExtra.add(comp);
+  scene.add(coolExtra);
+
+  const FLOOR_THEMES = {
+    1: {
+      bg: 0x000102, fog: 0x04070d, fogDens: 0.048, accent: '#5eead4',
+      signs: ['LOBI UTAMA', 'RUANG UGD', 'BANGSAL RAWAT', 'APOTEK TUA', 'RUANG OPERASI', 'KAMAR JENAZAH', 'RUANG PENDINGIN', 'LIFT • LANTAI 1'],
+      show: { lobby: true, ugd: true, ward: true, pharm: true, op: true, morgue: true, cool: true }
+    },
+    2: {
+      bg: 0x020604, fog: 0x07120c, fogDens: 0.056, accent: '#34d399',
+      signs: ['KORIDOR ARSIP', 'RUANG ARSIP 1998', 'BANGSAL JIWA', 'RUANG ISOLASI', 'KAPEL TUA', 'LOKER STAF', 'GUDANG MEDIS', 'LIFT • LANTAI 2'],
+      show: { lobby: true, ugd: false, ward: true, pharm: true, op: false, morgue: true, cool: false }
+    },
+    3: {
+      bg: 0x070102, fog: 0x160507, fogDens: 0.060, accent: '#f87171',
+      signs: ['ZONA KARANTINA', 'UNIT ISOLASI A', 'UNIT ISOLASI B', 'LAB DARAH', 'BEDAH DARURAT', 'DEKONTAMINASI', 'REKAM MEDIS', 'LIFT • LANTAI 3'],
+      show: { lobby: false, ugd: true, ward: false, pharm: true, op: true, morgue: true, cool: true }
+    },
+    4: {
+      bg: 0x070501, fog: 0x140f04, fogDens: 0.062, accent: '#fbbf24',
+      signs: ['RUANG GENSET', 'LORONG BUNKER', 'PANEL UTAMA', 'TANGKI AIR', 'PROYEK #13', 'GUDANG SEKERING', 'TEROWONGAN', 'LIFT • LANTAI 4'],
+      show: { lobby: false, ugd: false, ward: true, pharm: false, op: true, morgue: false, cool: true }
+    },
+    5: {
+      bg: 0x05010a, fog: 0x0f0618, fogDens: 0.065, accent: '#c084fc',
+      signs: ['LAB EKSPERIMEN', 'KAMAR 404', 'RUANG REKAMAN', 'BANGSAL UJI', 'SEL #13', 'ARSIP KASET', 'RUANG OBSERVASI', 'LIFT • LANTAI 5'],
+      show: { lobby: true, ugd: true, ward: false, pharm: true, op: true, morgue: false, cool: true }
+    },
+    6: {
+      bg: 0x01050b, fog: 0x061322, fogDens: 0.068, accent: '#38bdf8',
+      signs: ['MENARA JAM', 'ATAP HUJAN', 'RODA GIGI', 'BALKON BARAT', 'MENARA UTARA', 'RUANG PENJAGA', 'AKSES ATAP', 'LIFT • LANTAI 6'],
+      show: { lobby: false, ugd: false, ward: false, pharm: true, op: false, morgue: true, cool: true }
+    },
+    7: {
+      bg: 0x090101, fog: 0x1b0305, fogDens: 0.072, accent: '#ef4444',
+      signs: ['RUANG INTI', 'ALTAR KUTUKAN', 'PINTU SEGEL', 'TAHTA ARWAH', 'KORIDOR AKHIR', 'RUANG DOA', 'PINTU DARURAT', 'PINTU AKHIR'],
+      show: { lobby: true, ugd: true, ward: true, pharm: false, op: true, morgue: true, cool: false }
+    }
+  };
+
+  function applyFloorTheme(floorNum) {
+    const f = Math.max(1, Math.min(7, floorNum || 1));
+    const th = FLOOR_THEMES[f] || FLOOR_THEMES[1];
+    try {
+      scene.background.setHex(th.bg);
+      scene.fog.color.setHex(th.fog);
+      scene.fog.density = th.fogDens;
+    } catch {}
+    // Perbarui teks & warna semua plang ruangan sesuai lantai!
+    roomSignRegistry.forEach((s, i) => {
+      const txt = th.signs[i] || s.accent;
+      s.g.fillStyle = '#09111a'; s.g.fillRect(0, 0, 512, 128);
+      s.g.strokeStyle = th.accent; s.g.lineWidth = 6; s.g.strokeRect(6, 6, 500, 116);
+      s.g.fillStyle = '#f8fafc'; s.g.font = 'bold 40px Inter, sans-serif';
+      s.g.textAlign = 'center'; s.g.textBaseline = 'middle';
+      s.g.fillText(txt, 256, 66);
+      s.tex.needsUpdate = true;
+      s.mesh.material.emissive.set(th.accent);
+    });
+    // Variasikan tata letak & properti ruangan agar setiap lantai terasa berbeda!
+    if (typeof lobbyG !== 'undefined') lobbyG.visible = th.show.lobby;
+    if (typeof ugdExtra !== 'undefined') ugdExtra.visible = th.show.ugd;
+    if (typeof wardExtra !== 'undefined') wardExtra.visible = th.show.ward;
+    if (typeof pharmExtra !== 'undefined') pharmExtra.visible = th.show.pharm;
+    if (typeof opExtra !== 'undefined') opExtra.visible = th.show.op;
+    if (typeof morgueExtra !== 'undefined') morgueExtra.visible = th.show.morgue;
+    if (typeof coolExtra !== 'undefined') coolExtra.visible = th.show.cool;
+  }
+
+  // === CERMIN BERCAHAYA BULAN • PROCEDURAL INSTANCING • PBR • PLANAR REFLECTION ===
+  function makePBRStoneFrame() {
+    const cA = document.createElement('canvas'); cA.width = 256; cA.height = 256;
+    const cR = document.createElement('canvas'); cR.width = 256; cR.height = 256;
+    const cB = document.createElement('canvas'); cB.width = 256; cB.height = 256;
+    const gA = cA.getContext('2d'), gR = cR.getContext('2d'), gB = cB.getContext('2d');
+    gA.fillStyle = '#2d241c'; gA.fillRect(0, 0, 256, 256);
+    gR.fillStyle = '#b0b0b0'; gR.fillRect(0, 0, 256, 256);
+    gB.fillStyle = '#808080'; gB.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      const x = Math.random() * 256, y = Math.random() * 256, w = 2 + Math.random() * 14, h = 1 + Math.random() * 4;
+      gA.fillStyle = i % 3 === 0 ? '#1b140f' : '#4a3b2c'; gA.globalAlpha = 0.25; gA.fillRect(x, y, w, h);
+      gR.fillStyle = i % 2 === 0 ? '#e0e0e0' : '#656565'; gR.globalAlpha = 0.22; gR.fillRect(x, y, w, h);
+      gB.fillStyle = i % 2 === 0 ? '#d8d8d8' : '#303030'; gB.globalAlpha = 0.3;  gB.fillRect(x, y, w, h);
+    }
+    gA.globalAlpha = gR.globalAlpha = gB.globalAlpha = 1;
+    const mk = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+    return new THREE.MeshStandardMaterial({
+      map: mk(cA), roughnessMap: mk(cR), bumpMap: mk(cB),
+      bumpScale: 0.04, roughness: 0.72, metalness: 0.28
+    });
+  }
+
+  function makePBRCrackedGlass() {
+    const cR = document.createElement('canvas'); cR.width = 256; cR.height = 256;
+    const gR = cR.getContext('2d');
+    gR.fillStyle = '#181c22'; gR.fillRect(0, 0, 256, 256);
+    gR.strokeStyle = '#9aa8b8'; gR.lineWidth = 1.6;
+    for (let i = 0; i < 14; i++) {
+      gR.beginPath(); gR.moveTo(128, 96);
+      gR.lineTo(Math.random() * 256, Math.random() * 256); gR.stroke();
+    }
+    const rTex = new THREE.CanvasTexture(cR);
+    return rTex;
+  }
+
+  // Render target ringan (256x256) untuk planar reflection pada cermin utama!
+  const planarRT = new THREE.WebGLRenderTarget(256, 256, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const mirrorCam = new THREE.PerspectiveCamera(60, 1, 0.2, 60);
+  const mirrorRoughTex = makePBRCrackedGlass();
+  const mirrorFrameMat = makePBRStoneFrame();
+  const mirrorGlassMat = new THREE.MeshStandardMaterial({
+    color: 0xdbeafe,
+    map: planarRT.texture,
+    roughnessMap: mirrorRoughTex,
+    bumpMap: mirrorRoughTex,
+    bumpScale: 0.015,
+    metalness: 0.92,
+    roughness: 0.14,
+    emissive: new THREE.Color(0x60a5fa),
+    emissiveIntensity: 0.18
+  });
+
+  const moonMirrors = [];
+  const moonShaftMat = new THREE.MeshBasicMaterial({
+    color: 0xbfe0ff, transparent: true, opacity: 0.11,
+    side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  [
+    { x: -10.8, y: 1.9, z: 26.5, rotY:  Math.PI / 2 },  // Lobi Utama (Barat)
+    { x:  10.8, y: 1.9, z: 26.5, rotY: -Math.PI / 2 },  // Lobi Utama (Timur)
+    { x: -10.8, y: 1.9, z: -8.0, rotY:  Math.PI / 2 }   // Dekat Apotek / Koridor Tengah
+  ].forEach((m) => {
+    const grp = new THREE.Group();
+    grp.position.set(m.x, m.y, m.z);
+    grp.rotation.y = m.rotY;
+
+    // Bingkai kayu/logam PBR
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.15, 2.75, 0.14), mirrorFrameMat);
+    frame.castShadow = true; grp.add(frame);
+
+    // Kaca cermin planar reflection
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.82, 2.42), mirrorGlassMat);
+    glass.position.z = 0.08; grp.add(glass);
+
+    // Cahaya bulan masuk lewat cermin ke lantai basah!
+    const moonSpot = new THREE.SpotLight(0xcbe5ff, 3.2, 20, Math.PI / 6.2, 0.52, 1.35);
+    moonSpot.position.set(0, 0.65, 0.12);
+    moonSpot.target.position.set(0, -1.65, 6.2);
+    grp.add(moonSpot); grp.add(moonSpot.target);
+
+    // Berkas sinar bulan volumetrik lembut
+    const shaft = new THREE.Mesh(new THREE.ConeGeometry(2.15, 7.6, 18, 1, true), moonShaftMat);
+    shaft.rotation.x = -Math.PI / 2 - 0.34;
+    shaft.position.set(0, -0.52, 3.4);
+    grp.add(shaft);
+
+    scene.add(grp);
+    moonMirrors.push({ grp, glass, moonSpot });
+  });
+
+  // Procedural Instancing: 80 pecahan keramik & puing plafon dalam 1 draw call (THREE.InstancedMesh)!
+  try {
+    const instGeo = new THREE.BoxGeometry(0.28, 0.035, 0.22);
+    const instMat = new THREE.MeshStandardMaterial({ color: 0x6b7c8f, roughness: 0.78, metalness: 0.18 });
+    const INST_COUNT = 80;
+    const instDebris = new THREE.InstancedMesh(instGeo, instMat, INST_COUNT);
+    instDebris.receiveShadow = true;
+    const _dum = new THREE.Object3D();
+    for (let i = 0; i < INST_COUNT; i++) {
+      const ix = ((Math.sin(i * 12.9898) * 43758.5453) % 1);
+      const iz = ((Math.sin(i * 78.233)  * 43758.5453) % 1);
+      _dum.position.set((Math.abs(ix) - 0.5) * 38, 0.02, 32 - Math.abs(iz) * 66);
+      _dum.rotation.set((i % 3) * 0.08, i * 1.13, (i % 2) * 0.06);
+      const sc = 0.55 + (i % 5) * 0.22;
+      _dum.scale.set(sc, 1, sc * 0.9);
+      _dum.updateMatrix();
+      instDebris.setMatrixAt(i, _dum.matrix);
+    }
+    instDebris.instanceMatrix.needsUpdate = true;
+    scene.add(instDebris);
+  } catch {}
+
+  function getRoomNameAt(px, pz) {
+    const th = FLOOR_THEMES[Math.max(1, Math.min(7, state.floor || 1))] || FLOOR_THEMES[1];
+    if (pz > 20) return th.signs[0];
+    if (px < -10 && pz > 0 && pz <= 16) return th.signs[1];
+    if (px > 10 && pz > 0 && pz <= 16) return th.signs[2];
+    if (px < -10 && pz > -16 && pz <= 0) return th.signs[3];
+    if (px > 10 && pz > -16 && pz <= 0) return th.signs[4];
+    if (px < -10 && pz <= -16) return th.signs[5];
+    if (px > 10 && pz <= -16) return th.signs[6];
+    if (pz < -35) return th.signs[7];
+    return `Koridor Lantai ${state.floor || 1}`;
+  }
+
   // Meja / lemari pendek penyangga agar benda tidak diletakkan di lantai!
   const _tblTopMat = new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.82, metalness: 0.08 });
   const _tblLegMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.55 });
@@ -2337,6 +2852,13 @@
     hc.mesh = m;
     hc.tableY = ty;
   });
+  function getChapterTaskTotal(chNum) {
+    if (chNum <= 1) return 4;   // Lantai 1 paling mudah
+    if (chNum <= 5) return 6;   // Sulit
+    if (chNum <= 10) return 8;  // Sangat Sulit
+    if (chNum <= 15) return 10; // Ekstrem
+    return 12;                  // Mimpi Buruk (Ch 16–20)
+  }
   function resetHiddenClues() {
     hiddenClues.forEach(hc => { hc.taken = false; hc.mesh.visible = true; });
   }
@@ -3500,7 +4022,7 @@
     hiddenBatteries.forEach(hb => { if (!hb.taken) testCandidate('battery', 'Ambil Baterai Senter', hb, hb.x, hb.tableY || 0.92, hb.z, 5.4, 0.92); });
     const _chTask = CHAPTERS[state.chIdx] || CHAPTERS[0];
     hiddenClues.forEach(hc => { if (!hc.taken) testCandidate('clue', `${_chTask.taskVerb} ${_chTask.taskLabel}`, hc, hc.x, hc.tableY || 0.92, hc.z, 5.6, 0.92); });
-    const elevLbl = elevAnim.broken ? `Perbaiki Panel Lift (${elevAnim.repairSteps}/3)` : (state.floor < 7 ? `Masuk Lift → Lantai ${state.floor + 1}` : 'Lift → Pintu Darurat Akhir');
+    const elevLbl = elevAnim.broken ? `Perbaiki Panel Lift (${elevAnim.repairSteps}/${state.floor >= 3 ? 5 : 3})` : (state.floor < 7 ? `Masuk Lift → Lantai ${state.floor + 1}` : 'Lift → Pintu Darurat Akhir');
     testCandidate('stair', elevLbl, null, stairX, 1.45, stairZ, 6.5, 0.84);
     return best;
   }
@@ -3541,8 +4063,9 @@
         elevAnim.repairSteps++;
         playThunderSound();
         player.shake = 0.14;
-        if (elevAnim.repairSteps < 3) {
-          toast(`Memperbaiki panel lift... (${elevAnim.repairSteps}/3)`);
+        const reqRepairs = state.floor >= 3 ? 5 : 3;
+        if (elevAnim.repairSteps < reqRepairs) {
+          toast(`Memperbaiki panel lift... (${elevAnim.repairSteps}/${reqRepairs})`);
         } else {
           elevAnim.broken = false;
           elevAnim.repairSteps = 0;
@@ -3567,6 +4090,7 @@
       sfx.pickup();
       state.chClue++;
       if (state.chClue < state.chClueTotal) {
+        if (hiddenClues.every(c => c.taken)) resetHiddenClues();
         saveGameState();
         const _chT = CHAPTERS[state.chIdx] || CHAPTERS[0];
         toast(`${_chT.taskLabel} selesai (${state.chClue}/${state.chClueTotal})!`);
@@ -3577,6 +4101,7 @@
         unlockChapter(nextIdx + 1);
         state.chClue = 0;
         state.chIdx = nextIdx;
+        state.chClueTotal = getChapterTaskTotal(nextIdx + 1);
         resetHiddenClues();
         saveGameState();
         toast(`Chapter selesai! ${CHAPTERS[state.chIdx].title} kini terbuka.`);
@@ -3650,9 +4175,10 @@
     const ch = CHAPTERS[state.chIdx] || CHAPTERS[20];
     const prog = ch.ch < 21 ? ` • ${ch.taskLabel} ${state.chClue}/${state.chClueTotal}` : '';
     document.getElementById('ch-title').textContent = `${ch.title} (${ch.ch}/21${prog})`;
-    document.getElementById('ch-obj').textContent = ch.obj;
+    document.getElementById('ch-obj').textContent = ch.ch < 21 ? `${ch.taskVerb} ${state.chClueTotal} ${ch.taskLabel.toLowerCase()} (${state.floor === 1 ? 'Mudah' : state.floor <= 3 ? 'Sulit' : 'Ekstrem'})` : ch.obj;
     const gCount = Math.max(0, state.floor - 1);
-    document.getElementById('loc-text').textContent = `🏥 Lantai ${state.floor}/7 • ${gCount} Hantu Aktif`;
+    const _rm = typeof getRoomNameAt === 'function' ? getRoomNameAt(player.x, player.z) : 'Lobi Utama';
+    document.getElementById('loc-text').textContent = `🏥 ${_rm} • Lantai ${state.floor}/7 • ${gCount} Hantu`;
     document.getElementById('f-hp').style.width = `${state.hp}%`;
     document.getElementById('v-hp').textContent = Math.round(state.hp);
     document.getElementById('f-batt').style.width = `${state.battery}%`;
@@ -3734,6 +4260,7 @@
     try { if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); } catch {}
     state.chIdx = Math.max(0, Math.min(20, chIdx));
     state.chClue = 0;
+    state.chClueTotal = getChapterTaskTotal(state.chIdx + 1);
     state.floor = Math.min(7, Math.max(1, chIdx === 0 ? 1 : Math.min(7, chIdx)));
     state.hp = 100;
     state.battery = 100;
@@ -3750,6 +4277,7 @@
     player.x = SPAWN.x; player.y = SPAWN.y; player.z = SPAWN.z; player.yaw = 0; player.pitch = 0; player.vy = 0; player.jumpOffset = 0; player.grounded = true;
     resetHiddenClues();
     hiddenBatteries.forEach(b => { b.taken = false; b.mesh.visible = true; });
+    applyFloorTheme(state.floor);
     syncActiveGhosts();
     resetAllGhosts();
     showGameUI();
@@ -3768,6 +4296,7 @@
     if (!s) return startChapter(0, true);
     try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); } catch {}
     state.chIdx = Math.max(0, Math.min(20, s.chIdx || 0));
+    state.chClueTotal = getChapterTaskTotal(state.chIdx + 1);
     state.chClue = Math.max(0, Math.min(state.chClueTotal, s.chClue || 0));
     state.floor = Math.max(1, Math.min(7, s.floor || 1));
     state.hp = typeof s.hp === 'number' ? Math.max(1, Math.min(100, s.hp)) : 100;
@@ -3795,6 +4324,7 @@
       b.taken = Array.isArray(s.takenBatteries) ? !!s.takenBatteries[i] : false;
       b.mesh.visible = !b.taken;
     });
+    applyFloorTheme(state.floor);
     syncActiveGhosts();
     resetAllGhosts();
     showGameUI();
@@ -4063,7 +4593,8 @@
 
       if (lightScareT > 0) lightScareT = Math.max(0, lightScareT - dt);
       if (state.flashOn && state.battery > 0) {
-        state.battery = Math.max(0, state.battery - dt * 0.22);
+        const drainRate = state.floor === 1 ? 0.18 : 0.28 + (state.floor - 1) * 0.11;
+        state.battery = Math.max(0, state.battery - dt * drainRate);
         const flick = (passAnim.active || lightScareT > 0) && Math.random() < 0.68;
         flash.intensity = flick ? 0.22 : 14.5;
         flashFill.intensity = flick ? 0.02 : 0.28;
@@ -4193,7 +4724,8 @@
         } else if (elevAnim.phase === 'ride') {
           player.shake = Math.max(player.shake, 0.05);
           elevLight.intensity = Math.random() < 0.18 ? 0.2 : 1.4;
-          if (p >= 0.55 && Math.random() < 0.012) {
+          const breakChance = state.floor <= 1 ? 0.0 : (state.floor === 2 ? 0.012 : 0.024);
+          if (p >= 0.55 && Math.random() < breakChance) {
             // Kadang lift rusak di tengah jalan!
             elevAnim.active = false;
             elevAnim.phase = 'idle';
@@ -4207,6 +4739,7 @@
             toast('Lift RUSAK! Tekan [E] pada panel lift untuk memperbaikinya (3x).');
           } else if (p >= 1) {
             state.floor++;
+            applyFloorTheme(state.floor);
             syncActiveGhosts();
             resetAllGhosts();
             resetHiddenClues();
@@ -4242,7 +4775,8 @@
         const gd = Math.hypot(dx, dz);
         minGhostDist = Math.min(minGhostDist, gd);
 
-        const canDetect = !state.hiding && !inSpawnSafe && gd < 17 && (!state.crouch || state.flashOn);
+        const detectDist = state.floor <= 1 ? 12 : 16 + (state.floor - 1) * 2.2;
+        const canDetect = !state.hiding && !inSpawnSafe && gd < detectDist && (!state.crouch || state.flashOn || state.floor >= 4);
         gh.chasing = canDetect;
         if (canDetect) {
           anyChasing = true;
@@ -4342,6 +4876,33 @@
       lightningLight.intensity = 0;
     }
 
+    // Animasi lampu gantung rusak (berayun + berkedip) & jumpscare bayangan saat mendekat
+    if (typeof hangingLamps !== 'undefined') {
+      for (let i = 0; i < hangingLamps.length; i++) {
+        const hl = hangingLamps[i];
+        hl.pivot.rotation.z = Math.sin(elapsed * 1.15 + hl.phase) * 0.09;
+        hl.pivot.rotation.x = Math.cos(elapsed * 0.8 + hl.phase) * 0.04;
+        const flick = Math.sin(elapsed * 19 + hl.phase * 5) > 0.78 || Math.random() < 0.03;
+        hl.light.intensity = flick ? 0.12 : 1.15;
+        hl.tubeMat.color.setHex(flick ? 0x1e293b : 0xdbeafe);
+      }
+    }
+
+
+    // Planar reflection pass (setiap 3 frame agar tetap mulus di HP & desktop)
+    if (typeof moonMirrors !== 'undefined' && moonMirrors.length > 0 && (fpsN % 3 === 0) && settings.quality !== 'LOW') {
+      try {
+        const m0 = moonMirrors[0];
+        m0.glass.visible = false;
+        mirrorCam.position.set(m0.grp.position.x + 0.5, player.y, m0.grp.position.z);
+        mirrorCam.lookAt(player.x, player.y, player.z);
+        renderer.setRenderTarget(planarRT);
+        renderer.render(scene, mirrorCam);
+        renderer.setRenderTarget(null);
+        m0.glass.visible = true;
+      } catch {}
+    }
+
     renderer.render(scene, camera);
   }
 
@@ -4355,6 +4916,19 @@
   if (document.readyState === 'complete' || document.readyState === 'interactive') startMainLoop();
   else window.addEventListener('load', startMainLoop);
 })();
+</script>
+<script>
+  window.addEventListener('error', function(e) {
+    if (!e || !e.message || e.message.indexOf('Script error') === 0) return;
+    var b = document.getElementById('__err_banner');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = '__err_banner';
+      b.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:rgba(127,29,29,0.95);color:#fff;padding:8px 10px;border-radius:8px;font:11px/1.35 sans-serif;';
+      document.body.appendChild(b);
+    }
+    b.textContent = 'Error: ' + e.message + (e.lineno ? ' (L' + e.lineno + ')' : '');
+  });
 </script>
 </body>
 </html>
