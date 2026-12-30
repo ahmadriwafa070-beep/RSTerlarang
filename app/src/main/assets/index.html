@@ -625,7 +625,7 @@
   <div class="badge">3D Story Horror • 21 Chapter • 63 Ending</div>
   <h1 class="title">RUMAH SAKIT<br>TERLARANG</h1>
   <p class="subtitle">
-    <strong>RUMAH SAKIT TERLARANG</strong> adalah game <em>3D survival story horror</em> orang pertama. Tugasmu: jelajahi 7 lantai rumah sakit berhantu, kumpulkan 4 bukti tersembunyi di setiap chapter untuk membuka jalan dan cutscene cerita, ambil baterai senter agar tetap melihat, bersembunyi di lemari saat hantu mengejar, lalu capai Pintu Darurat Akhir di Chapter 21 untuk menentukan salah satu dari 63 ending.
+    <strong>RUMAH SAKIT TERLARANG</strong> adalah game <em>3D survival story horror</em> orang pertama. Tugasmu: jelajahi 7 lantai rumah sakit berhantu, kumpulkan 4 bukti tersembunyi di setiap chapter untuk membuka jalan dan cutscene cerita, bersembunyi di lemari saat hantu mengejar, lalu capai Pintu Darurat Akhir di Chapter 21 untuk menentukan salah satu dari 63 ending.
   </p>
   <div class="menu-btns">
     <button id="b-continue" class="mbtn cont" disabled><span>LANJUTKAN</span><small id="cont-info">Belum ada permainan tersimpan</small></button>
@@ -905,7 +905,7 @@ window.__bootThreeGame(() => {
   }
   refreshContinueBtn();
 
-  const settings = Object.assign({ quality: 'HIGH', sens: 1.0, vol: 0.85, muted: false, showFps: true }, loadSet());
+  const settings = Object.assign({ quality: 'MEDIUM', sens: 1.0, vol: 0.85, muted: false, showFps: true }, loadSet());
   function loadSet() { try { return JSON.parse(localStorage.getItem(SET_KEY) || '{}'); } catch { return {}; } }
   function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch {} }
 
@@ -1278,6 +1278,30 @@ window.__bootThreeGame(() => {
   renderer.shadowMap.autoUpdate = true;
 
   const scene = new THREE.Scene();
+  try { const _fb = document.getElementById('f-batt'); if (_fb) { const _row = _fb.closest('.bar-row, .stat, .hud-bar, .meter') || _fb.parentElement.parentElement; if (_row) _row.style.display = 'none'; } } catch {}
+
+
+  /* ===== MATERIAL OPTIMIZER (KURANGI BEBAN PBR DI ANDROID -> 60 FPS) =====
+     Hanya permukaan utama (atap, lantai, jendela bulan, loker, pintu lift)
+     yang memakai MeshStandardMaterial PBR penuh. ~80 material properti lain
+     otomatis memakai MeshLambertMaterial yang 5-8x lebih ringan di GPU HP. */
+  const __origStdMat = THREE.MeshStandardMaterial;
+  function mkFastMat(opts) {
+    const o = opts || {};
+    if (o.__pbr) {
+      const pbrOpts = Object.assign({}, o);
+      delete pbrOpts.__pbr;
+      return new __origStdMat(pbrOpts);
+    }
+    const lOpts = {};
+    const allow = ['color','map','emissive','emissiveMap','emissiveIntensity','transparent','opacity','side','alphaTest','depthWrite','vertexColors','fog','wireframe'];
+    for (let i = 0; i < allow.length; i++) {
+      const k = allow[i];
+      if (o[k] !== undefined) lOpts[k] = o[k];
+    }
+    return new THREE.MeshLambertMaterial(lOpts);
+  }
+
 
   /* ===== HIGH-DETAIL CACHED PROCEDURAL PBR TEXTURE PACK (60 FPS SAFE) ===== */
   const __pbrCache = {};
@@ -1438,6 +1462,7 @@ window.__bootThreeGame(() => {
     const sc = q === 'LOW' ? 0.65 : q === 'MEDIUM' ? 0.85 : q === 'HIGH' ? 1.0 : 1.2;
     renderer.setPixelRatio(Math.min(dpr, sc));
     renderer.shadowMap.enabled = (q !== 'LOW');
+    renderer.shadowMap.type = (q === 'MEDIUM') ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -1494,10 +1519,10 @@ window.__bootThreeGame(() => {
 
   // === BADAN KARAKTER FIRST-PERSON (terlihat saat menunduk) ===
   const fpBody = new THREE.Group();
-  const fpJacket = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.88, metalness: 0.08 });
-  const fpPants  = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.92, metalness: 0.04 });
-  const fpSkin   = new THREE.MeshStandardMaterial({ color: 0xc29574, roughness: 0.78 });
-  const fpShoe   = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+  const fpJacket = mkFastMat({ color: 0x1f2937, roughness: 0.88, metalness: 0.08 });
+  const fpPants  = mkFastMat({ color: 0x0f172a, roughness: 0.92, metalness: 0.04 });
+  const fpSkin   = mkFastMat({ color: 0xc29574, roughness: 0.78 });
+  const fpShoe   = mkFastMat({ color: 0x111827, roughness: 0.7 });
 
   const fpTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.24), fpJacket);
   fpTorso.position.set(0, -0.44, 0.14);
@@ -1649,7 +1674,7 @@ window.__bootThreeGame(() => {
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(50, 84),
-    new THREE.MeshStandardMaterial({ map: T.tileColor, roughnessMap: T.tileRough, roughness: 0.48, metalness: 0.42 })
+    mkFastMat({ __pbr: true, map: T.tileColor, roughnessMap: T.tileRough, roughness: 0.48, metalness: 0.42 })
   );
   floor.position.set(0, 0, -4); // Inside hospital ONLY (z = -46 to +38)
   floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
@@ -1657,14 +1682,91 @@ window.__bootThreeGame(() => {
   // Realistic wet outdoor soil/mud courtyard outside entrance (z = 38 to +70)
   const outsideSoil = new THREE.Mesh(
     new THREE.PlaneGeometry(68, 34),
-    new THREE.MeshStandardMaterial({ map: T.soilOutdoor, roughness: 0.86, metalness: 0.08 })
+    mkFastMat({ map: T.soilOutdoor, roughness: 0.86, metalness: 0.08 })
   );
   outsideSoil.position.set(0, -0.01, 55);
   outsideSoil.rotation.x = -Math.PI/2; outsideSoil.receiveShadow = true; scene.add(outsideSoil);
 
+  // Tekstur PBR Atap/Plafon Rumah Sakit Tua (panel akustik, rangka T-bar, noda bocor, retak halus)
+  const __ceilPBR = (() => {
+    const S = 256;
+    const cA = document.createElement('canvas'); cA.width = cA.height = S;
+    const cR = document.createElement('canvas'); cR.width = cR.height = S;
+    const cB = document.createElement('canvas'); cB.width = cB.height = S;
+    const gA = cA.getContext('2d'), gR = cR.getContext('2d'), gB = cB.getContext('2d');
+    let seed = 42421;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+    // Dasar panel akustik krem-abu gelap rumah sakit tua
+    gA.fillStyle = '#323a3f'; gA.fillRect(0, 0, S, S);
+    gR.fillStyle = '#e6e6e6'; gR.fillRect(0, 0, S, S);
+    gB.fillStyle = '#929292'; gB.fillRect(0, 0, S, S);
+
+    // Variasi warna & bintik pori mineral tiap panel (grid 2x2)
+    for (let py = 0; py < 2; py++) for (let px = 0; px < 2; px++) {
+      const sh = ((rnd() - 0.5) * 14) | 0;
+      gA.fillStyle = `rgb(${50+sh},${58+sh},${63+sh})`;
+      gA.fillRect(px * 128 + 5, py * 128 + 5, 118, 118);
+      // Bintik akustik halus
+      for (let i = 0; i < 320; i++) {
+        const x = px * 128 + 6 + rnd() * 116;
+        const y = py * 128 + 6 + rnd() * 116;
+        const dk = rnd() > 0.45;
+        gA.fillStyle = dk ? 'rgba(12,16,18,0.42)' : 'rgba(110,122,128,0.22)';
+        gA.fillRect(x, y, 1.8, 1.8);
+        gB.fillStyle = dk ? '#5e5e5e' : '#b2b2b2';
+        gB.fillRect(x, y, 1.8, 1.8);
+      }
+      // Noda rembesan air hujan kecokelatan (sedikit lebih mengilap/basah)
+      if (rnd() > 0.35) {
+        const wx = px * 128 + 20 + rnd() * 88;
+        const wy = py * 128 + 20 + rnd() * 88;
+        const wr = 18 + rnd() * 34;
+        const gr = gA.createRadialGradient(wx, wy, 4, wx, wy, wr);
+        gr.addColorStop(0, 'rgba(32,26,18,0.68)');
+        gr.addColorStop(0.65, 'rgba(46,38,26,0.34)');
+        gr.addColorStop(1, 'rgba(46,38,26,0)');
+        gA.fillStyle = gr; gA.beginPath(); gA.arc(wx, wy, wr, 0, Math.PI * 2); gA.fill();
+        const rGr = gR.createRadialGradient(wx, wy, 2, wx, wy, wr);
+        rGr.addColorStop(0, 'rgba(95,95,95,0.85)');
+        rGr.addColorStop(1, 'rgba(220,220,220,0)');
+        gR.fillStyle = rGr; gR.beginPath(); gR.arc(wx, wy, wr, 0, Math.PI * 2); gR.fill();
+      }
+    }
+
+    // Rangka logam T-bar plafon (timbul di bump map, agak berkarat)
+    gA.fillStyle = '#1b2024'; gB.fillStyle = '#dcdcdc'; gR.fillStyle = '#848484';
+    for (const pos of [0, 128]) {
+      gA.fillRect(pos, 0, 6, S); gA.fillRect(0, pos, S, 6);
+      gB.fillRect(pos, 0, 6, S); gB.fillRect(0, pos, S, 6);
+      gR.fillRect(pos, 0, 6, S); gR.fillRect(0, pos, S, 6);
+    }
+    // Retak halus di satu panel
+    gA.strokeStyle = 'rgba(10,12,14,0.7)'; gB.strokeStyle = '#1e1e1e'; gA.lineWidth = 1.4; gB.lineWidth = 2;
+    gA.beginPath(); gB.beginPath();
+    let cx = 42, cy = 48; gA.moveTo(cx, cy); gB.moveTo(cx, cy);
+    for (let s = 0; s < 5; s++) { cx += 12 + rnd()*14; cy += (rnd()-0.4)*26; gA.lineTo(cx, cy); gB.lineTo(cx, cy); }
+    gA.stroke(); gB.stroke();
+
+    return {
+      map: __mkTex(cA, true, 10, 17),
+      roughnessMap: __mkTex(cR, false, 10, 17),
+      bumpMap: __mkTex(cB, false, 10, 17)
+    };
+  })();
+
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(50, 84),
-    new THREE.MeshStandardMaterial({ color: 0x161c20, roughness: 0.95 })
+    mkFastMat({
+      __pbr: true,
+      color: 0xffffff,
+      map: __ceilPBR.map,
+      roughnessMap: __ceilPBR.roughnessMap,
+      bumpMap: __ceilPBR.bumpMap,
+      bumpScale: 0.08,
+      roughness: 0.88,
+      metalness: 0.14
+    })
   );
   ceiling.position.set(0, 4.2, -4); // Inside hospital ONLY (z = -46 to +38). Open sky outside!
   ceiling.rotation.x = Math.PI/2; scene.add(ceiling);
@@ -1684,7 +1786,7 @@ window.__bootThreeGame(() => {
 
   // Reflective mirror-like puddles on wet hospital tile floor
   const ripples = [];
-  const pMat = new THREE.MeshStandardMaterial({ color: 0x0b1620, roughness: 0.04, metalness: 0.95, transparent: true, opacity: 0.88 });
+  const pMat = mkFastMat({ color: 0x0b1620, roughness: 0.04, metalness: 0.95, transparent: true, opacity: 0.88 });
   [[0,26,3.2,2.2],[0,14,2.8,2.1],[-14,8,2.6,2.0],[14,8,2.6,2.0],[0,-2,3.4,2.2],[-14,-8,2.5,2.0],[14,-8,2.5,2.0],[0,-20,3.8,2.5],[0,-34,3.4,2.4]].forEach(([x,z,rx,rz]) => {
     const p = new THREE.Mesh(new THREE.CircleGeometry(1, 20), pMat);
     p.rotation.x = -Math.PI/2; p.scale.set(rx, rz, 1); p.position.set(x, 0.015, z); scene.add(p);
@@ -1696,9 +1798,9 @@ window.__bootThreeGame(() => {
     ripples.push({ mesh: rg, t: Math.random()*1.8, cx: x, cz: z });
   });
 
-  const mWall = new THREE.MeshStandardMaterial({ map: T.wall, roughness: 0.72, metalness: 0.12 });
-  const mMetal = new THREE.MeshStandardMaterial({ color: 0x3b454d, roughness: 0.35, metalness: 0.82 });
-  const mBed = new THREE.MeshStandardMaterial({ color: 0xd0d4d8, roughness: 0.88 });
+  const mWall = mkFastMat({ map: T.wall, roughness: 0.72, metalness: 0.12 });
+  const mMetal = mkFastMat({ color: 0x3b454d, roughness: 0.35, metalness: 0.82 });
+  const mBed = mkFastMat({ color: 0xd0d4d8, roughness: 0.88 });
 
   function wall(x, z, w, d) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, 4.2, d), mWall);
@@ -1712,8 +1814,8 @@ window.__bootThreeGame(() => {
   wall(-24, -4, 1, 84); wall(24, -4, 1, 84);
 
   // HD Realistic Double Entrance Doors (mahogany panels, frosted wire glass, brass push-bars & kick-plate!)
-  const entDoorMat = new THREE.MeshStandardMaterial({ map: T.doorHD, roughness: 0.48, metalness: 0.18 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4b26a, roughness: 0.28, metalness: 0.88 });
+  const entDoorMat = mkFastMat({ map: T.doorHD, roughness: 0.48, metalness: 0.18 });
+  const brassMat = mkFastMat({ color: 0xd4b26a, roughness: 0.28, metalness: 0.88 });
   const entDoorL = new THREE.Group(); entDoorL.position.set(-3.2, 0, 38);
   const entLeafL = new THREE.Mesh(new THREE.BoxGeometry(3.16, 3.65, 0.22), entDoorMat);
   entLeafL.position.set(1.58, 1.82, 0); entDoorL.add(entLeafL);
@@ -1739,11 +1841,11 @@ window.__bootThreeGame(() => {
 
   // Detailed articulated 3D character BIMA (visible during intro cutscene!)
   const bimaModel = new THREE.Group();
-  const bSkin = new THREE.MeshStandardMaterial({ color: 0xc29572, roughness: 0.72 });
-  const bJacket = new THREE.MeshStandardMaterial({ color: 0x22303e, roughness: 0.8 });
-  const bPants = new THREE.MeshStandardMaterial({ color: 0x1b1f26, roughness: 0.85 });
-  const bPack = new THREE.MeshStandardMaterial({ color: 0x3f2e22, roughness: 0.9 });
-  const bHair = new THREE.MeshStandardMaterial({ color: 0x121012, roughness: 0.92 });
+  const bSkin = mkFastMat({ color: 0xc29572, roughness: 0.72 });
+  const bJacket = mkFastMat({ color: 0x22303e, roughness: 0.8 });
+  const bPants = mkFastMat({ color: 0x1b1f26, roughness: 0.85 });
+  const bPack = mkFastMat({ color: 0x3f2e22, roughness: 0.9 });
+  const bHair = mkFastMat({ color: 0x121012, roughness: 0.92 });
   const bLegL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.76, 0.2), bPants); bLegL.position.set(-0.12, 0.38, 0); bimaModel.add(bLegL);
   const bLegR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.76, 0.2), bPants); bLegR.position.set(0.12, 0.38, 0); bimaModel.add(bLegR);
   const bTorso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.26), bJacket); bTorso.position.y = 1.07; bimaModel.add(bTorso);
@@ -1752,7 +1854,7 @@ window.__bootThreeGame(() => {
   const bArmR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.15), bJacket); bArmR.position.set(0.31, 1.06, 0); bimaModel.add(bArmR);
   const bHeadPivot = new THREE.Group(); bHeadPivot.position.set(0, 1.56, 0);
   const bHead = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 16), bSkin); bHead.scale.set(0.92, 1.06, 0.96); bHeadPivot.add(bHead);
-  const bFace = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.23), new THREE.MeshStandardMaterial({ map: T.bimaFace, transparent: true, roughness: 0.72 }));
+  const bFace = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.23), mkFastMat({ map: T.bimaFace, transparent: true, roughness: 0.72 }));
   bFace.position.set(0, 0, -0.162); bFace.rotation.y = Math.PI; bHeadPivot.add(bFace);
   const bHairCap = new THREE.Mesh(new THREE.SphereGeometry(0.175, 14, 12, 0, Math.PI*2, 0, Math.PI*0.58), bHair); bHairCap.position.y = 0.04; bHeadPivot.add(bHairCap);
   const bHandL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), bSkin); bHandL.position.set(-0.31, 0.76, 0); bimaModel.add(bHandL);
@@ -1858,9 +1960,9 @@ window.__bootThreeGame(() => {
   ========================================================= */
   function buildGhost() {
     const g = new THREE.Group();
-    const dressMat = new THREE.MeshStandardMaterial({ map: T.ghostDress, roughness: 0.9, side: THREE.DoubleSide });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xcbc3b8, roughness: 0.76 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x070608, roughness: 0.96, side: THREE.DoubleSide });
+    const dressMat = mkFastMat({ map: T.ghostDress, roughness: 0.9, side: THREE.DoubleSide });
+    const skinMat = mkFastMat({ color: 0xcbc3b8, roughness: 0.76 });
+    const hairMat = mkFastMat({ color: 0x070608, roughness: 0.96, side: THREE.DoubleSide });
 
     // Layered tattered hospital shroud / gown
     const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.56, 1.52, 12, 1, true), dressMat);
@@ -1887,7 +1989,7 @@ window.__bootThreeGame(() => {
     // Haunting painted face plane with blood streaks & glowing pinprick eyes
     const face = new THREE.Mesh(
       new THREE.PlaneGeometry(0.255, 0.275),
-      new THREE.MeshStandardMaterial({ map: T.kuntiFace, transparent: true, emissive: 0x3b090e, emissiveIntensity: 0.62 })
+      mkFastMat({ map: T.kuntiFace, transparent: true, emissive: 0x3b090e, emissiveIntensity: 0.62 })
     );
     face.position.set(0, 2.09, 0.318); g.add(face);
 
@@ -1912,9 +2014,9 @@ window.__bootThreeGame(() => {
   // === LIFT RUMAH SAKIT (dengan pintu geser, lampu dalam, & fitur rusak) ===
   const stairDoor = new THREE.Group();
   stairDoor.position.set(stairX, 0, stairZ - 1.2);
-  const _elPBR = getPBRPack('brushedMetal'); const elevFrameMat = new THREE.MeshStandardMaterial({ color: 0x526278, map: _elPBR.map, roughnessMap: _elPBR.roughnessMap, bumpMap: _elPBR.bumpMap, bumpScale: 0.03, roughness: 0.38, metalness: 0.82 });
-  const elevDoorMat  = new THREE.MeshStandardMaterial({ color: 0x94a3b8, map: _elPBR.map, roughnessMap: _elPBR.roughnessMap, bumpMap: _elPBR.bumpMap, bumpScale: 0.032, roughness: 0.28, metalness: 0.9 });
-  const elevBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 0.22), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+  const _elPBR = getPBRPack('brushedMetal'); const elevFrameMat = mkFastMat({ color: 0x526278, map: _elPBR.map, roughnessMap: _elPBR.roughnessMap, bumpMap: _elPBR.bumpMap, bumpScale: 0.03, roughness: 0.38, metalness: 0.82 });
+  const elevDoorMat  = mkFastMat({ __pbr: true, color: 0x94a3b8, map: _elPBR.map, roughnessMap: _elPBR.roughnessMap, bumpMap: _elPBR.bumpMap, bumpScale: 0.032, roughness: 0.28, metalness: 0.9 });
+  const elevBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 0.22), mkFastMat({ color: 0x1e293b, roughness: 0.6 }));
   elevBack.position.set(0, 1.6, -2.4); stairDoor.add(elevBack);
   const elevSideL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.2, 2.5), elevFrameMat);
   elevSideL.position.set(-1.55, 1.6, -1.2); stairDoor.add(elevSideL);
@@ -1928,7 +2030,7 @@ window.__bootThreeGame(() => {
   elevDoorR.position.set(0.71, 1.48, 0.02); stairDoor.add(elevDoorR);
   const elevLight = new THREE.PointLight(0xdbf4ff, 1.2, 7.5, 1.8);
   elevLight.position.set(0, 2.75, -1.0); stairDoor.add(elevLight);
-  const elevPanel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0ea5e9, emissiveIntensity: 0.45 }));
+  const elevPanel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.56, 0.08), mkFastMat({ color: 0x0f172a, emissive: 0x0ea5e9, emissiveIntensity: 0.45 }));
   elevPanel.position.set(1.88, 1.45, 0.14); stairDoor.add(elevPanel);
   scene.add(stairDoor);
 
@@ -1963,8 +2065,8 @@ window.__bootThreeGame(() => {
   // Monster Kaki 5 (Pentapod grotesque horror creature with 5 articulated scuttling legs!)
   function buildPentapod() {
     const g = new THREE.Group();
-    const fleshMat = new THREE.MeshStandardMaterial({ color: 0x7c6a64, roughness: 0.78, metalness: 0.08 });
-    const darkFlesh = new THREE.MeshStandardMaterial({ color: 0x3a1c1d, roughness: 0.85, metalness: 0.1 });
+    const fleshMat = mkFastMat({ color: 0x7c6a64, roughness: 0.78, metalness: 0.08 });
+    const darkFlesh = mkFastMat({ color: 0x3a1c1d, roughness: 0.85, metalness: 0.1 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffaa22 });
 
     const torso = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12), fleshMat);
@@ -2005,11 +2107,11 @@ window.__bootThreeGame(() => {
   // Pocong Berdarah (Wrapped dirty burial shroud, hops menacingly!)
   function buildPocong() {
     const g = new THREE.Group();
-    const shroudMat = new THREE.MeshStandardMaterial({
+    const shroudMat = mkFastMat({
       map: makeDirtyClothTex('#c8c0b2', 'rgba(95,12,16,0.52)'),
       roughness: 0.92, metalness: 0.02
     });
-    const faceMat = new THREE.MeshStandardMaterial({ color: 0x1e1816, roughness: 0.95 });
+    const faceMat = mkFastMat({ color: 0x1e1816, roughness: 0.95 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe5e5e5 });
 
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 1.55, 12), shroudMat);
@@ -2018,7 +2120,7 @@ window.__bootThreeGame(() => {
     head.scale.set(0.92, 1.15, 0.95); head.position.y = 1.78; g.add(head);
     const knot = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 8), shroudMat);
     knot.position.y = 2.08; g.add(knot);
-    const tieMat = new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.9 });
+    const tieMat = mkFastMat({ color: 0x3b2d22, roughness: 0.9 });
     [0.24, 1.56].forEach(ty => {
       const tie = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 12), tieMat);
       tie.rotation.x = Math.PI/2; tie.position.y = ty; g.add(tie);
@@ -2036,8 +2138,8 @@ window.__bootThreeGame(() => {
   // Suster Merangkak (Low twisted 4-limbed floor crawler!)
   function buildCrawler() {
     const g = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0x8f908c, roughness: 0.8 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x0a090b, roughness: 0.9 });
+    const skinMat = mkFastMat({ color: 0x8f908c, roughness: 0.8 });
+    const hairMat = mkFastMat({ color: 0x0a090b, roughness: 0.9 });
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2233 });
 
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.95), skinMat);
@@ -2066,14 +2168,14 @@ window.__bootThreeGame(() => {
   // Dokter Tanpa Kepala (Towering bloody butcher apron + severed neck + bone saw!)
   function buildHeadlessDoctor() {
     const g = new THREE.Group();
-    const coatMat = new THREE.MeshStandardMaterial({
+    const coatMat = mkFastMat({
       map: makeDirtyClothTex('#9aa3a8', 'rgba(118,12,18,0.68)'),
       roughness: 0.82
     });
-    const bloodMat = new THREE.MeshStandardMaterial({ color: 0x5c0a0e, roughness: 0.45 });
-    const sawMat = new THREE.MeshStandardMaterial({ color: 0xb0bcc4, roughness: 0.28, metalness: 0.9 });
+    const bloodMat = mkFastMat({ color: 0x5c0a0e, roughness: 0.45 });
+    const sawMat = mkFastMat({ color: 0xb0bcc4, roughness: 0.28, metalness: 0.9 });
 
-    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.98, 10), new THREE.MeshStandardMaterial({ color: 0x1e2429, roughness: 0.9 }));
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.98, 10), mkFastMat({ color: 0x1e2429, roughness: 0.9 }));
     legs.position.y = 0.49; g.add(legs);
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.08, 0.44), coatMat);
     torso.position.y = 1.48; g.add(torso);
@@ -2202,7 +2304,7 @@ window.__bootThreeGame(() => {
   scene.add(dustMotes);
 
   // 2. Overhead rusted water pipes along the corridor ceiling
-  const _pipePBR = getPBRPack('rustyPipe'); const pipeMat = new THREE.MeshStandardMaterial({ map: _pipePBR.map, roughnessMap: _pipePBR.roughnessMap, bumpMap: _pipePBR.bumpMap, bumpScale: 0.055, roughness: 0.76, metalness: 0.62 });
+  const _pipePBR = getPBRPack('rustyPipe'); const pipeMat = mkFastMat({ map: _pipePBR.map, roughnessMap: _pipePBR.roughnessMap, bumpMap: _pipePBR.bumpMap, bumpScale: 0.055, roughness: 0.76, metalness: 0.62 });
   [-2.8, 2.8].forEach(px => {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 82, 8), pipeMat);
     pipe.rotation.x = Math.PI / 2;
@@ -2222,7 +2324,7 @@ window.__bootThreeGame(() => {
     g.fillStyle = '#d9a41a'; g.font = 'bold 34px sans-serif'; g.fillText('!', 64, 119);
     return new THREE.CanvasTexture(cv);
   }
-  const warnMat = new THREE.MeshStandardMaterial({ map: makeCautionTex(), roughness: 0.45, metalness: 0.1 });
+  const warnMat = mkFastMat({ map: makeCautionTex(), roughness: 0.45, metalness: 0.1 });
   [[-3.6, 22, 0.3], [3.4, 2, -0.45], [-3.2, -16, 0.6]].forEach(([wx, wz, ry]) => {
     const sg = new THREE.Group();
     const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.68, 0.03), warnMat);
@@ -2233,8 +2335,8 @@ window.__bootThreeGame(() => {
   });
 
   // 4. Metal IV drip stands with saline bags in UGD & Bangsal
-  const _ivPBR = getPBRPack('brushedMetal'); const ivPoleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, map: _ivPBR.map, roughnessMap: _ivPBR.roughnessMap, bumpMap: _ivPBR.bumpMap, bumpScale: 0.018, roughness: 0.24, metalness: 0.92 });
-  const ivBagMat  = new THREE.MeshStandardMaterial({ color: 0xcfe8f7, roughness: 0.2, transparent: true, opacity: 0.72 });
+  const _ivPBR = getPBRPack('brushedMetal'); const ivPoleMat = mkFastMat({ color: 0xcbd5e1, map: _ivPBR.map, roughnessMap: _ivPBR.roughnessMap, bumpMap: _ivPBR.bumpMap, bumpScale: 0.018, roughness: 0.24, metalness: 0.92 });
+  const ivBagMat  = mkFastMat({ color: 0xcfe8f7, roughness: 0.2, transparent: true, opacity: 0.72 });
   [[-16.2, 10.6], [16.2, 10.4], [-14.2, -6.5], [14.5, -10.8]].forEach(([ix, iz]) => {
     const iv = new THREE.Group();
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.05, 8), ivPoleMat);
@@ -2249,7 +2351,7 @@ window.__bootThreeGame(() => {
   });
 
   // 5. Scattered loose fallen papers & charts on wet floor tiles
-  const looseMat = new THREE.MeshStandardMaterial({ color: 0xc8bfa6, roughness: 0.9, side: THREE.DoubleSide });
+  const looseMat = mkFastMat({ color: 0xc8bfa6, roughness: 0.9, side: THREE.DoubleSide });
   for (let i = 0; i < 24; i++) {
     const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34), looseMat);
     lp.rotation.x = -Math.PI / 2;
@@ -2283,7 +2385,7 @@ window.__bootThreeGame(() => {
   // Grounded physical item (resting flat on floor/desk, never floating!)
   const itemProp = new THREE.Mesh(
     new THREE.BoxGeometry(0.46, 0.12, 0.34),
-    new THREE.MeshStandardMaterial({ color: 0xe8c97a, emissive: 0x6e5218, emissiveIntensity: 0.45, roughness: 0.4 })
+    mkFastMat({ color: 0xe8c97a, emissive: 0x6e5218, emissiveIntensity: 0.45, roughness: 0.4 })
   );
   itemProp.receiveShadow = true;
   scene.add(itemProp);
@@ -2431,9 +2533,9 @@ window.__bootThreeGame(() => {
   const pbrIron  = makeMetalPBR('#6b5e54', '#5c2d16', '#9a9a9a');
   const pbrBrass = makeMetalPBR('#b89242', '#5e4218', '#525252');
   const pbrSteel = makeMetalPBR('#cbd5e1', '#64748b', '#303030');
-  const keyIronMat  = new THREE.MeshStandardMaterial({ map: pbrIron.map, roughnessMap: pbrIron.roughnessMap, bumpMap: pbrIron.bumpMap, bumpScale: 0.03, metalness: 0.88, roughness: 0.55 });
-  const keyBrassMat = new THREE.MeshStandardMaterial({ map: pbrBrass.map, roughnessMap: pbrBrass.roughnessMap, bumpMap: pbrBrass.bumpMap, bumpScale: 0.025, metalness: 0.92, roughness: 0.34 });
-  const steelClueMat = new THREE.MeshStandardMaterial({ map: pbrSteel.map, roughnessMap: pbrSteel.roughnessMap, bumpMap: pbrSteel.bumpMap, bumpScale: 0.02, metalness: 0.95, roughness: 0.24 });
+  const keyIronMat  = mkFastMat({ map: pbrIron.map, roughnessMap: pbrIron.roughnessMap, bumpMap: pbrIron.bumpMap, bumpScale: 0.03, metalness: 0.88, roughness: 0.55 });
+  const keyBrassMat = mkFastMat({ map: pbrBrass.map, roughnessMap: pbrBrass.roughnessMap, bumpMap: pbrBrass.bumpMap, bumpScale: 0.025, metalness: 0.92, roughness: 0.34 });
+  const steelClueMat = mkFastMat({ map: pbrSteel.map, roughnessMap: pbrSteel.roughnessMap, bumpMap: pbrSteel.bumpMap, bumpScale: 0.02, metalness: 0.95, roughness: 0.24 });
 
   function buildClueMesh(label) {
     const grp = new THREE.Group();
@@ -2458,24 +2560,24 @@ window.__bootThreeGame(() => {
       t3.position.set(0.22, 0.025, 0.036); grp.add(t3);
     } else if (low.includes('berkas') || low.includes('catatan') || low.includes('arsip')) {
       const pbr = makePaperPBR(label.toUpperCase(), 8, low.includes('berkas') || low.includes('arsip'));
-      const paperMat = new THREE.MeshStandardMaterial({ map: pbr.map, roughnessMap: pbr.roughnessMap, bumpMap: pbr.bumpMap, bumpScale: 0.025, roughness: 0.88, metalness: 0.04, side: THREE.DoubleSide });
+      const paperMat = mkFastMat({ map: pbr.map, roughnessMap: pbr.roughnessMap, bumpMap: pbr.bumpMap, bumpScale: 0.025, roughness: 0.88, metalness: 0.04, side: THREE.DoubleSide });
       const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), paperMat);
       sheet.rotation.x = -Math.PI / 2; sheet.position.y = 0.016; grp.add(sheet);
       const sheet2 = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), paperMat);
       sheet2.rotation.x = -Math.PI / 2; sheet2.rotation.z = 0.14; sheet2.position.set(0.02, 0.022, -0.01); grp.add(sheet2);
     } else if (low.includes('kartu')) {
-      const cardMat = new THREE.MeshStandardMaterial({ map: makeCardTex(), roughness: 0.28, metalness: 0.18 });
+      const cardMat = mkFastMat({ map: makeCardTex(), roughness: 0.28, metalness: 0.18 });
       const card = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, 0.17), cardMat);
       card.position.y = 0.015; grp.add(card);
     } else if (low.includes('botol')) {
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x8f4d1e, roughness: 0.15, metalness: 0.12, transparent: true, opacity: 0.88 });
+      const glassMat = mkFastMat({ color: 0x8f4d1e, roughness: 0.15, metalness: 0.12, transparent: true, opacity: 0.88 });
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 14), glassMat);
       body.position.y = 0.11; grp.add(body);
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.042, 0.07, 12), glassMat);
       neck.position.y = 0.24; grp.add(neck);
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }));
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 12), mkFastMat({ color: 0xe2e8f0, roughness: 0.5 }));
       cap.position.y = 0.285; grp.add(cap);
-      const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.11, 14, 1, true), new THREE.MeshStandardMaterial({ map: makePaperPBR('OBAT', 3, false).map, roughness: 0.85 }));
+      const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.11, 14, 1, true), mkFastMat({ map: makePaperPBR('OBAT', 3, false).map, roughness: 0.85 }));
       lbl.position.y = 0.105; grp.add(lbl);
     } else if (low.includes('pisau')) {
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.018, 0.038), steelClueMat);
@@ -2483,7 +2585,7 @@ window.__bootThreeGame(() => {
       const blade = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.16, 4), steelClueMat);
       blade.rotation.z = -Math.PI / 2; blade.scale.set(0.35, 1, 1); blade.position.set(0.11, 0.018, 0); grp.add(blade);
     } else if (low.includes('kaset')) {
-      const casMat = new THREE.MeshStandardMaterial({ map: makeCassetteTex(), roughness: 0.42, metalness: 0.22 });
+      const casMat = mkFastMat({ map: makeCassetteTex(), roughness: 0.42, metalness: 0.22 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.038, 0.18), casMat);
       body.position.y = 0.022; grp.add(body);
     } else if (low.includes('kalung')) {
@@ -2495,7 +2597,7 @@ window.__bootThreeGame(() => {
       crossH.position.set(0, 0.02, 0.125); grp.add(crossH);
     } else {
       // Foto Lama (Polaroid)
-      const pMat = new THREE.MeshStandardMaterial({ map: makePhotoTex(), roughness: 0.35, metalness: 0.08 });
+      const pMat = mkFastMat({ map: makePhotoTex(), roughness: 0.35, metalness: 0.08 });
       const photo = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.28), pMat);
       photo.position.y = 0.014; grp.add(photo);
     }
@@ -2513,7 +2615,7 @@ window.__bootThreeGame(() => {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, 256, 66);
     const tex = new THREE.CanvasTexture(cv);
-    const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: new THREE.Color(accent), emissiveMap: tex, emissiveIntensity: 0.35, roughness: 0.5 });
+    const mat = mkFastMat({ map: tex, emissive: new THREE.Color(accent), emissiveMap: tex, emissiveIntensity: 0.35, roughness: 0.5 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 0.08), mat);
     mesh.position.set(x, y, z);
     mesh.rotation.y = rotY;
@@ -2532,11 +2634,11 @@ window.__bootThreeGame(() => {
   makeRoomSign('RUANG PENDINGIN', 11.2, 3.2,  -26.0, -Math.PI / 2, '#60a5fa');
   makeRoomSign('LIFT • DARURAT',   0,   3.45, -39.5, 0,            '#fbbf24');
 
-  const _steelM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.8 });
-  const _darkM  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.25 });
-  const _sheetM = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 });
-  const _bloodM = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.65 });
-  const _woodM  = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.85 });
+  const _steelM = mkFastMat({ color: 0x94a3b8, roughness: 0.32, metalness: 0.8 });
+  const _darkM  = mkFastMat({ color: 0x1e293b, roughness: 0.72, metalness: 0.25 });
+  const _sheetM = mkFastMat({ color: 0xcbd5e1, roughness: 0.9 });
+  const _bloodM = mkFastMat({ color: 0x7f1d1d, roughness: 0.65 });
+  const _woodM  = mkFastMat({ color: 0x3f2e21, roughness: 0.85 });
 
   // 1) RUANG OPERASI (Timur, x:16, z:-8): Meja operasi + Lampu bedah gantung + Troli alat + Tabung oksigen
   const opGroup = new THREE.Group();
@@ -2548,7 +2650,7 @@ window.__bootThreeGame(() => {
   const opLampDish = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 0.18, 16), _steelM); opLampDish.position.set(0, 2.35, 0); opGroup.add(opLampDish);
   const opLampBulb = new THREE.Mesh(new THREE.CircleGeometry(0.48, 16), new THREE.MeshBasicMaterial({ color: 0xe0f2fe })); opLampBulb.rotation.x = Math.PI/2; opLampBulb.position.set(0, 2.25, 0); opGroup.add(opLampBulb);
   const opLampLight = new THREE.PointLight(0xdbeafe, 2.2, 8.5, 1.7); opLampLight.position.set(0, 2.15, 0); opGroup.add(opLampLight);
-  const o2Tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.25, 12), new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4, metalness: 0.6 })); o2Tank.position.set(1.6, 0.63, -0.8); opGroup.add(o2Tank);
+  const o2Tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.25, 12), mkFastMat({ color: 0x0f766e, roughness: 0.4, metalness: 0.6 })); o2Tank.position.set(1.6, 0.63, -0.8); opGroup.add(o2Tank);
   const opTray = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.78, 0.45), _steelM); opTray.position.set(-1.35, 0.39, 0.6); opGroup.add(opTray);
   scene.add(opGroup);
 
@@ -2558,7 +2660,7 @@ window.__bootThreeGame(() => {
   const brankar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 2.1), _sheetM); brankar.position.set(0, 0.76, 0); ugdGroup.add(brankar);
   const bFrame  = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.7, 1.9), _steelM); bFrame.position.set(0, 0.35, 0); ugdGroup.add(bFrame);
   const ivPole  = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 8), _steelM); ivPole.position.set(0.85, 0.95, -0.5); ugdGroup.add(ivPole);
-  const ivBag   = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.06), new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.75 })); ivBag.position.set(0.85, 1.72, -0.5); ugdGroup.add(ivBag);
+  const ivBag   = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.06), mkFastMat({ color: 0x93c5fd, transparent: true, opacity: 0.75 })); ivBag.position.set(0.85, 1.72, -0.5); ugdGroup.add(ivBag);
   const monBox  = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.28), _darkM); monBox.position.set(-1.05, 1.15, -0.6); ugdGroup.add(monBox);
   const monScr  = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), new THREE.MeshBasicMaterial({ color: 0x22c55e })); monScr.position.set(-1.05, 1.15, -0.45); ugdGroup.add(monScr);
   scene.add(ugdGroup);
@@ -2570,7 +2672,7 @@ window.__bootThreeGame(() => {
     const bed = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.52, 2.0), _sheetM); bed.position.set(0.6, 0.36, oz); wardGroup.add(bed);
     const hb  = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.1), _steelM); hb.position.set(0.6, 0.5, oz - 1.0); wardGroup.add(hb);
   });
-  const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), mkFastMat({ color: 0x1d4ed8, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
   curtain.position.set(0.2, 1.3, 0); wardGroup.add(curtain);
   scene.add(wardGroup);
 
@@ -2581,7 +2683,7 @@ window.__bootThreeGame(() => {
   const bCols = [0xef4444, 0xf59e0b, 0x3b82f6, 0x10b981];
   for (let row = 0; row < 3; row++) {
     for (let i = 0; i < 7; i++) {
-      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 8), new THREE.MeshStandardMaterial({ color: bCols[(row + i) % 4], roughness: 0.25 }));
+      const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 8), mkFastMat({ color: bCols[(row + i) % 4], roughness: 0.25 }));
       bt.position.set(0.32, 0.65 + row * 0.68, -1.2 + i * 0.4);
       pharmGroup.add(bt);
     }
@@ -2611,7 +2713,7 @@ window.__bootThreeGame(() => {
   // === BENDA RUSAK: LAMPU GANTUNG BERAYUN, PERABOT TERBALIK & JUMPSCARE BAYANGAN ===
   const hangingLamps = [];
   const _wireMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-  const _cagePBR = getPBRPack('rustyPipe'); const _lampCageMat = new THREE.MeshStandardMaterial({ color: 0x556270, map: _cagePBR.map, roughnessMap: _cagePBR.roughnessMap, bumpMap: _cagePBR.bumpMap, bumpScale: 0.04, roughness: 0.58, metalness: 0.75 });
+  const _cagePBR = getPBRPack('rustyPipe'); const _lampCageMat = mkFastMat({ color: 0x556270, map: _cagePBR.map, roughnessMap: _cagePBR.roughnessMap, bumpMap: _cagePBR.bumpMap, bumpScale: 0.04, roughness: 0.58, metalness: 0.75 });
   [
     [ 0.0,  16.0,  0.14],
     [-4.2,   2.0, -0.18],
@@ -2660,9 +2762,9 @@ window.__bootThreeGame(() => {
   });
 
   // === PERBANYAK BARANG-BARANG RUSAK DI SELURUH RUMAH SAKIT ===
-  const _boxPBR  = getPBRPack('cardboard'); const _boxMat  = new THREE.MeshStandardMaterial({ map: _boxPBR.map, roughnessMap: _boxPBR.roughnessMap, bumpMap: _boxPBR.bumpMap, bumpScale: 0.035, roughness: 0.92, metalness: 0.04 });
-  const _tilePBR = getPBRPack('tile'); const _tileMat = new THREE.MeshStandardMaterial({ map: _tilePBR.map, roughnessMap: _tilePBR.roughnessMap, bumpMap: _tilePBR.bumpMap, bumpScale: 0.04, roughness: 0.85, metalness: 0.08 });
-  const _warnPBR = getPBRPack('hazardMetal'); const _warnMat = new THREE.MeshStandardMaterial({ map: _warnPBR.map, roughnessMap: _warnPBR.roughnessMap, bumpMap: _warnPBR.bumpMap, bumpScale: 0.03, roughness: 0.52, metalness: 0.35 });
+  const _boxPBR  = getPBRPack('cardboard'); const _boxMat  = mkFastMat({ map: _boxPBR.map, roughnessMap: _boxPBR.roughnessMap, bumpMap: _boxPBR.bumpMap, bumpScale: 0.035, roughness: 0.92, metalness: 0.04 });
+  const _tilePBR = getPBRPack('tile'); const _tileMat = mkFastMat({ map: _tilePBR.map, roughnessMap: _tilePBR.roughnessMap, bumpMap: _tilePBR.bumpMap, bumpScale: 0.04, roughness: 0.85, metalness: 0.08 });
+  const _warnPBR = getPBRPack('hazardMetal'); const _warnMat = mkFastMat({ map: _warnPBR.map, roughnessMap: _warnPBR.roughnessMap, bumpMap: _warnPBR.bumpMap, bumpScale: 0.03, roughness: 0.52, metalness: 0.35 });
 
   // Kardus & peti medis robek / berserakan
   [
@@ -2719,10 +2821,10 @@ window.__bootThreeGame(() => {
   });
 
   // === PENGISIAN ALAT LENGKAP SETIAP RUANGAN AGAR TIDAK KOSONG ===
-  const _tealM   = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.48, metalness: 0.35 });
-  const _redBoxM = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.52, metalness: 0.25 });
-  const _blueM   = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.6 });
-  const _glassM  = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.36, roughness: 0.15 });
+  const _tealM   = mkFastMat({ color: 0x0f766e, roughness: 0.48, metalness: 0.35 });
+  const _redBoxM = mkFastMat({ color: 0x991b1b, roughness: 0.52, metalness: 0.25 });
+  const _blueM   = mkFastMat({ color: 0x1e40af, roughness: 0.6 });
+  const _glassM  = mkFastMat({ color: 0x93c5fd, transparent: true, opacity: 0.36, roughness: 0.15 });
   const _greenS  = new THREE.MeshBasicMaterial({ color: 0x22c55e });
 
   // LOBI UTAMA: Meja resepsionis, monitor, kursi tunggu berjejer, tong sampah
@@ -2761,7 +2863,7 @@ window.__bootThreeGame(() => {
   const wardExtra = new THREE.Group();
   [[19.2, 11.4], [19.2, 5.0]].forEach(([bx, bz]) => {
     const bd = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.52, 2.0), _sheetM); bd.position.set(bx, 0.36, bz); wardExtra.add(bd);
-    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.38), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); pl.position.set(bx, 0.68, bz - 0.72); wardExtra.add(pl);
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.38), mkFastMat({ color: 0xe2e8f0 })); pl.position.set(bx, 0.68, bz - 0.72); wardExtra.add(pl);
     const nk = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.65, 0.44), _woodM); nk.position.set(bx - 0.88, 0.33, bz - 0.6); wardExtra.add(nk);
     const iv = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.85, 6), _steelM); iv.position.set(bx - 0.75, 0.92, bz + 0.55); wardExtra.add(iv);
   });
@@ -2775,7 +2877,7 @@ window.__bootThreeGame(() => {
     const sh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.52), _woodM); sh.position.set(rx, 1.2, rz); pharmExtra.add(sh);
     for (let r = 0; r < 3; r++) {
       for (let i = 0; i < 6; i++) {
-        const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), new THREE.MeshStandardMaterial({ color: bCols[(r + i) % 4] }));
+        const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 6), mkFastMat({ color: bCols[(r + i) % 4] }));
         bt.position.set(rx - 1.0 + i * 0.4, 0.62 + r * 0.68, rz + 0.28); pharmExtra.add(bt);
       }
     }
@@ -2899,7 +3001,7 @@ window.__bootThreeGame(() => {
     }
     gA.globalAlpha = gR.globalAlpha = gB.globalAlpha = 1;
     const mk = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
-    return new THREE.MeshStandardMaterial({
+    return mkFastMat({
       map: mk(cA), roughnessMap: mk(cR), bumpMap: mk(cB),
       bumpScale: 0.04, roughness: 0.72, metalness: 0.28
     });
@@ -2918,153 +3020,13 @@ window.__bootThreeGame(() => {
     return rTex;
   }
 
-  /* ===== JENDELA RUMAH SAKIT BERCAHAYA BULAN (PBR • 60 FPS RINGAN) ===== */
-  function makePBRMoonWindowTex() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 320;
-    const g = c.getContext('2d');
-    // Langit malam biru gelap berkabut
-    const sky = g.createLinearGradient(0, 0, 0, 320);
-    sky.addColorStop(0, '#071426'); sky.addColorStop(0.45, '#132b4a'); sky.addColorStop(1, '#091526');
-    g.fillStyle = sky; g.fillRect(0, 0, 256, 320);
-    // Cahaya halo & bulan purnama di luar jendela
-    const halo = g.createRadialGradient(152, 92, 10, 152, 92, 128);
-    halo.addColorStop(0, 'rgba(225,242,255,0.95)');
-    halo.addColorStop(0.28, 'rgba(147,197,253,0.48)');
-    halo.addColorStop(1, 'rgba(15,35,68,0)');
-    g.fillStyle = halo; g.fillRect(0, 0, 256, 320);
-    g.fillStyle = '#eef6ff'; g.beginPath(); g.arc(152, 92, 26, 0, Math.PI * 2); g.fill();
-    // Awan malam tipis
-    g.fillStyle = 'rgba(10,20,38,0.46)';
-    g.beginPath(); g.ellipse(90, 108, 72, 16, 0.08, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(185, 134, 64, 14, -0.06, 0, Math.PI * 2); g.fill();
-    // Siluet pohon / pagar luar rumah sakit di bagian bawah
-    g.fillStyle = '#040912';
-    g.fillRect(0, 268, 256, 52);
-    for (let i = 0; i < 8; i++) {
-      g.beginPath(); g.moveTo(i * 36, 270); g.lineTo(i * 36 + 16, 200 + (i % 3) * 18); g.lineTo(i * 36 + 30, 270); g.fill();
-    }
-    // Tetesan hujan miring di kaca
-    g.strokeStyle = 'rgba(195,226,255,0.28)'; g.lineWidth = 1.2;
-    for (let i = 0; i < 55; i++) {
-      const rx = Math.random() * 256, ry = Math.random() * 320;
-      g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 5, ry + 16 + Math.random() * 14); g.stroke();
-    }
-    // Retakan tipis kaca tua
-    g.strokeStyle = 'rgba(220,240,255,0.42)'; g.lineWidth = 1.0;
-    for (let i = 0; i < 6; i++) {
-      g.beginPath(); g.moveTo(64, 210);
-      g.lineTo(64 + (Math.random() - 0.5) * 110, 210 + (Math.random() - 0.5) * 110);
-      g.stroke();
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.encoding = THREE.sRGBEncoding;
-    return t;
-  }
+    // Jendela rumah sakit dihapus sesuai permintaan.
 
-  function makeWindowFloorPatchTex() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const g = c.getContext('2d');
-    g.clearRect(0, 0, 256, 256);
-    const rg = g.createRadialGradient(128, 128, 20, 128, 128, 128);
-    rg.addColorStop(0, 'rgba(190,224,255,0.42)');
-    rg.addColorStop(0.7, 'rgba(130,185,255,0.18)');
-    rg.addColorStop(1, 'rgba(130,185,255,0)');
-    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
-    // Bayangan teralis / bingkai jendela di lantai
-    g.fillStyle = 'rgba(0,0,0,0.45)';
-    g.fillRect(122, 16, 12, 224);
-    g.fillRect(16, 122, 224, 12);
-    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 10;
-    g.strokeRect(20, 20, 216, 216);
-    return new THREE.CanvasTexture(c);
-  }
-
-  const mirrorRoughTex = makePBRCrackedGlass();
-  const winFramePBR = getPBRPack('brushedMetal');
-  const winFrameMat = new THREE.MeshStandardMaterial({
-    color: 0x3b4858, map: winFramePBR.map, roughnessMap: winFramePBR.roughnessMap,
-    bumpMap: winFramePBR.bumpMap, bumpScale: 0.04, roughness: 0.56, metalness: 0.72
-  });
-  const winSillMat = makePBRStoneFrame();
-  const winMoonTex = makePBRMoonWindowTex();
-  const winGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xdbeafe,
-    map: winMoonTex,
-    roughnessMap: mirrorRoughTex,
-    bumpMap: mirrorRoughTex,
-    bumpScale: 0.02,
-    metalness: 0.15,
-    roughness: 0.22,
-    emissive: new THREE.Color(0x93c5fd),
-    emissiveMap: winMoonTex,
-    emissiveIntensity: 0.72
-  });
-  const winFloorPatchMat = new THREE.MeshBasicMaterial({
-    map: makeWindowFloorPatchTex(), transparent: true, opacity: 0.48,
-    depthWrite: false, blending: THREE.AdditiveBlending
-  });
-
-  const moonWindows = [];
-  const moonShaftMat = new THREE.MeshBasicMaterial({
-    color: 0xbfe0ff, transparent: true, opacity: 0.095,
-    side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
-  });
-  [
-    { x: -10.8, y: 2.0, z: 26.5, rotY:  Math.PI / 2 },  // Lobi Utama (Barat)
-    { x:  10.8, y: 2.0, z: 26.5, rotY: -Math.PI / 2 },  // Lobi Utama (Timur)
-    { x: -10.8, y: 2.0, z: -8.0, rotY:  Math.PI / 2 },  // Dekat Apotek / Koridor (Barat)
-    { x:  10.8, y: 2.0, z: -8.0, rotY: -Math.PI / 2 }   // Dekat Apotek / Koridor (Timur)
-  ].forEach((m) => {
-    const grp = new THREE.Group();
-    grp.position.set(m.x, m.y, m.z);
-    grp.rotation.y = m.rotY;
-
-    // Kusen jendela luar PBR (4 sisi)
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.16, 0.22), winFrameMat); topBar.position.set(0, 1.38, 0.06); grp.add(topBar);
-    const botBar = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.16, 0.22), winFrameMat); botBar.position.set(0, -1.38, 0.06); grp.add(botBar);
-    const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.92, 0.22), winFrameMat); leftBar.position.set(-1.1, 0, 0.06); grp.add(leftBar);
-    const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.92, 0.22), winFrameMat); rightBar.position.set(1.1, 0, 0.06); grp.add(rightBar);
-    // Ambang jendela batu PBR (menjorok ke dalam ruangan)
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.11, 0.36), winSillMat); sill.position.set(0, -1.48, 0.14); grp.add(sill);
-
-    // Kaca jendela malam bercahaya bulan
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 2.6), winGlassMat);
-    glass.position.z = 0.03; grp.add(glass);
-
-    // Palang silang & teralis besi rumah sakit
-    const mulV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.64, 0.1), winFrameMat); mulV.position.set(0, 0, 0.09); grp.add(mulV);
-    const mulH = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.08, 0.1), winFrameMat); mulH.position.set(0, 0.1, 0.09); grp.add(mulH);
-    for (const bx of [-0.55, 0.55]) {
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.62, 6), winFrameMat);
-      bar.position.set(bx, 0, 0.11); grp.add(bar);
-    }
-
-    // Cahaya bulan masuk lewat jendela ke lantai basah
-    const moonSpot = new THREE.SpotLight(0xcbe5ff, 3.0, 19, Math.PI / 5.8, 0.55, 1.4);
-    moonSpot.position.set(0, 0.55, 0.16);
-    moonSpot.target.position.set(0, -1.75, 5.8);
-    grp.add(moonSpot); grp.add(moonSpot.target);
-
-    // Berkas sinar bulan volumetrik lembut dari jendela
-    const shaft = new THREE.Mesh(new THREE.ConeGeometry(2.1, 7.2, 16, 1, true), moonShaftMat);
-    shaft.rotation.x = -Math.PI / 2 - 0.36;
-    shaft.position.set(0, -0.58, 3.2);
-    grp.add(shaft);
-
-    // Proyeksi petak cahaya jendela di lantai basah
-    const patch = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.6), winFloorPatchMat);
-    patch.rotation.x = -Math.PI / 2;
-    patch.position.set(0, -1.96, 2.75);
-    grp.add(patch);
-
-    scene.add(grp);
-    moonWindows.push({ grp, glass, moonSpot });
-  });
 
   // Procedural Instancing: 80 pecahan keramik & puing plafon dalam 1 draw call (THREE.InstancedMesh)!
   try {
     const instGeo = new THREE.BoxGeometry(0.28, 0.035, 0.22);
-    const _instPBR = getPBRPack('tile'); const instMat = new THREE.MeshStandardMaterial({ color: 0x94a8bd, map: _instPBR.map, roughnessMap: _instPBR.roughnessMap, bumpMap: _instPBR.bumpMap, bumpScale: 0.045, roughness: 0.72, metalness: 0.22 });
+    const _instPBR = getPBRPack('tile'); const instMat = mkFastMat({ color: 0x94a8bd, map: _instPBR.map, roughnessMap: _instPBR.roughnessMap, bumpMap: _instPBR.bumpMap, bumpScale: 0.045, roughness: 0.72, metalness: 0.22 });
     const INST_COUNT = 80;
     const instDebris = new THREE.InstancedMesh(instGeo, instMat, INST_COUNT);
     instDebris.receiveShadow = true;
@@ -3097,8 +3059,8 @@ window.__bootThreeGame(() => {
   }
 
   // Meja / lemari pendek penyangga agar benda tidak diletakkan di lantai!
-  const _tblPBR = getPBRPack('wood'); const _tblTopMat = new THREE.MeshStandardMaterial({ map: _tblPBR.map, roughnessMap: _tblPBR.roughnessMap, bumpMap: _tblPBR.bumpMap, bumpScale: 0.045, roughness: 0.78, metalness: 0.06 });
-  const _legPBR = getPBRPack('brushedMetal'); const _tblLegMat = new THREE.MeshStandardMaterial({ color: 0x64748b, map: _legPBR.map, roughnessMap: _legPBR.roughnessMap, bumpMap: _legPBR.bumpMap, bumpScale: 0.025, roughness: 0.48, metalness: 0.78 });
+  const _tblPBR = getPBRPack('wood'); const _tblTopMat = mkFastMat({ map: _tblPBR.map, roughnessMap: _tblPBR.roughnessMap, bumpMap: _tblPBR.bumpMap, bumpScale: 0.045, roughness: 0.78, metalness: 0.06 });
+  const _legPBR = getPBRPack('brushedMetal'); const _tblLegMat = mkFastMat({ color: 0x64748b, map: _legPBR.map, roughnessMap: _legPBR.roughnessMap, bumpMap: _legPBR.bumpMap, bumpScale: 0.025, roughness: 0.48, metalness: 0.78 });
   function addPropTable(tx, tz, variant = 0) {
     const g = new THREE.Group();
     if (variant % 2 === 0) {
@@ -3176,7 +3138,7 @@ window.__bootThreeGame(() => {
   ];
   readableNotes.forEach((rn, idx) => {
     const np = makePaperPBR('CATATAN', 6, idx >= 2);
-    const nm = new THREE.MeshStandardMaterial({
+    const nm = mkFastMat({
       map: np.map, roughnessMap: np.roughnessMap, bumpMap: np.bumpMap,
       bumpScale: 0.025, roughness: 0.88, metalness: 0.04, side: THREE.DoubleSide
     });
@@ -3208,13 +3170,13 @@ window.__bootThreeGame(() => {
 
   // Hidden spare flashlight batteries (realistic PBR Alkaline D-cell)
   const hiddenBatteries = [
-    { x: -21.5, z: 16.5, taken: false },
-    { x: 21.5,  z: -14.5, taken: false },
-    { x: -20.5, z: -34.0, taken: false }
+    { x: -21.5, z: 16.5, taken: true },
+    { x: 21.5,  z: -14.5, taken: true },
+    { x: -20.5, z: -34.0, taken: true }
   ];
-  const battBodyMat = new THREE.MeshStandardMaterial({ map: makeBatteryTex(), roughness: 0.32, metalness: 0.65 });
-  const battCapMat  = new THREE.MeshStandardMaterial({ color: 0xd9a452, roughness: 0.22, metalness: 0.94 });
-  hiddenBatteries.forEach(hb => {
+  const battBodyMat = mkFastMat({ map: makeBatteryTex(), roughness: 0.32, metalness: 0.65 });
+  const battCapMat  = mkFastMat({ color: 0xd9a452, roughness: 0.22, metalness: 0.94 });
+  hiddenBatteries.forEach(hb => { if (hb.taken) return;
     const bg = new THREE.Group();
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.24, 14), battBodyMat);
     cyl.rotation.z = Math.PI / 2; bg.add(cyl);
@@ -3330,7 +3292,7 @@ window.__bootThreeGame(() => {
   }
 
   function makeLockerSideMat(pbr) {
-    return new THREE.MeshStandardMaterial({
+    return mkFastMat({
       color: 0x5c6e78,
       map: pbr.map,
       roughnessMap: pbr.roughnessMap,
@@ -3359,8 +3321,8 @@ window.__bootThreeGame(() => {
     { x: 21.8,  z: -28,  rotY: -Math.PI / 2, code: 'L-04', label: 'Lemari Sembunyi Jenazah' }
   ];
   const lockerPBR = makeLockerPBR();
-  const lockFrontMat = new THREE.MeshStandardMaterial({
-    map: lockerPBR.map,
+  const lockFrontMat = mkFastMat({
+    __pbr: true, map: lockerPBR.map,
     roughnessMap: lockerPBR.roughnessMap,
     bumpMap: lockerPBR.bumpMap,
     bumpScale: 0.055,
@@ -3368,8 +3330,8 @@ window.__bootThreeGame(() => {
     metalness: 0.78
   });
   const lockBodyMat = makeLockerSideMat(lockerPBR);
-  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.94 });
-  const darkSlotMat = new THREE.MeshStandardMaterial({ color: 0x05080c, roughness: 0.95, metalness: 0.2 });
+  const chromeMat = mkFastMat({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.94 });
+  const darkSlotMat = mkFastMat({ color: 0x05080c, roughness: 0.95, metalness: 0.2 });
 
   hideLockers.forEach(hl => {
     const grp = new THREE.Group();
@@ -3412,7 +3374,7 @@ window.__bootThreeGame(() => {
     }
     const badge = new THREE.Mesh(
       new THREE.PlaneGeometry(0.24, 0.09),
-      new THREE.MeshStandardMaterial({ map: makeLockerBadgeTex(hl.code), roughness: 0.35, metalness: 0.65 })
+      mkFastMat({ map: makeLockerBadgeTex(hl.code), roughness: 0.35, metalness: 0.65 })
     );
     badge.position.set(0.33, 1.98, 0.038); doorPivotL.add(badge);
     grp.add(doorPivotL);
@@ -4297,7 +4259,7 @@ window.__bootThreeGame(() => {
 
     hideLockers.forEach(hl => testCandidate('locker', `Sembunyi (${hl.label})`, hl, hl.x, 1.15, hl.z, 5.2, 0.90));
     readableNotes.forEach(rn => testCandidate('note', `Baca ${rn.label}`, rn, rn.x, rn.tableY || 0.92, rn.z, 5.4, 0.92));
-    hiddenBatteries.forEach(hb => { if (!hb.taken) testCandidate('battery', 'Ambil Baterai Senter', hb, hb.x, hb.tableY || 0.92, hb.z, 5.4, 0.92); });
+    // Senter tanpa baterai: tidak perlu ambil baterai cadangan
     const _chTask = CHAPTERS[state.chIdx] || CHAPTERS[0];
     hiddenClues.forEach(hc => { if (!hc.taken) testCandidate('clue', `${_chTask.taskVerb} ${_chTask.taskLabel}`, hc, hc.x, hc.tableY || 0.92, hc.z, 5.6, 0.92); });
     const elevLbl = elevAnim.broken ? `Perbaiki Panel Lift (${elevAnim.repairSteps}/${state.floor >= 3 ? 5 : 3})` : (state.floor < 7 ? `Masuk Lift → Lantai ${state.floor + 1}` : 'Lift → Pintu Darurat Akhir');
@@ -4578,7 +4540,7 @@ window.__bootThreeGame(() => {
     state.chClue = Math.max(0, Math.min(state.chClueTotal, s.chClue || 0));
     state.floor = Math.max(1, Math.min(7, s.floor || 1));
     state.hp = typeof s.hp === 'number' ? Math.max(1, Math.min(100, s.hp)) : 100;
-    state.battery = typeof s.battery === 'number' ? Math.max(0, Math.min(100, s.battery)) : 100;
+    state.battery = 100;
     state.flashOn = s.flashOn !== false;
     state.crouch = !!s.crouch;
     state.run = false;
@@ -4864,7 +4826,7 @@ window.__bootThreeGame(() => {
       // Battery dead darkness ending (#55)
       if (!state.respawning && state.battery <= 0) {
         batteryDeadT += dt;
-        if (batteryDeadT > 16) killPlayerAndRespawn(55);
+        batteryDeadT = 0; // Senter tanpa baterai: tidak pernah habis
       } else {
         batteryDeadT = 0;
       }
@@ -4872,7 +4834,7 @@ window.__bootThreeGame(() => {
       if (lightScareT > 0) lightScareT = Math.max(0, lightScareT - dt);
       if (state.flashOn && state.battery > 0) {
         const drainRate = state.floor === 1 ? 0.18 : 0.28 + (state.floor - 1) * 0.11;
-        state.battery = Math.max(0, state.battery - dt * drainRate);
+        state.battery = 100; // Senter tanpa baterai (daya tak terbatas)
         const flick = (passAnim.active || lightScareT > 0) && Math.random() < 0.68;
         flash.intensity = flick ? 0.22 : 14.5;
         flashFill.intensity = flick ? 0.02 : 0.28;
