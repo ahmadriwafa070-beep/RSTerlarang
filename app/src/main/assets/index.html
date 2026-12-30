@@ -707,12 +707,11 @@
     function tryLoad(idx) {
       if (typeof THREE !== 'undefined') { loadOptionalGLTF(initFn); return; }
       if (idx >= cdns.length) {
-        showNetHint('Three.js belum termuat. Buka file ini lewat Chrome/GitHub Pages dengan koneksi internet aktif.');
+        showNetHint('Pemuat 3D (Three.js) diblokir oleh penampil file ini. Unggah index.html ke GitHub Pages lalu buka linknya di Chrome.');
         return;
       }
       var s = document.createElement('script');
       s.src = cdns[idx];
-      s.crossOrigin = 'anonymous';
       s.onload = function() {
         if (typeof THREE !== 'undefined') loadOptionalGLTF(initFn);
         else tryLoad(idx + 1);
