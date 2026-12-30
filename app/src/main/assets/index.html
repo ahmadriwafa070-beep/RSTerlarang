@@ -812,11 +812,192 @@
   .tbtn.shoot.empty { opacity: 0.45; }
   .tbtn.shoot.hidden { display: none !important; }
   .tbtn.shoot:active { transform: scale(0.92); background: rgba(217, 119, 6, 0.95); }
+  /* ===== MODE TUTORIAL ===== */
+  .mbtn.tut {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.35), rgba(20, 184, 166, 0.18));
+    border-color: rgba(45, 212, 191, 0.72);
+    color: #ccfbf1;
+  }
+  .mbtn.tut:hover { filter: brightness(1.15); }
+  #tut-card {
+    position: fixed;
+    top: 66px;
+    right: 12px;
+    z-index: 48;
+    width: min(295px, 78vw);
+    background: rgba(6, 15, 24, 0.90);
+    border: 1.5px solid rgba(45, 212, 191, 0.72);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #f1f5f9;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 14px rgba(45, 212, 191, 0.18);
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+  #tut-card.hidden { display: none !important; }
+  .tut-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+  .tut-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; color: #5eead4; text-transform: uppercase; }
+  .tut-title { font-size: 13px; font-weight: 800; color: #ecfeff; margin-bottom: 4px; }
+  .tut-desc { font-size: 11.5px; line-height: 1.42; color: #cbd5e1; margin-bottom: 8px; }
+  .tut-track { height: 5px; background: rgba(255, 255, 255, 0.14); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  #tut-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #14b8a6, #38bdf8); transition: width 0.25s ease; }
+  .tut-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .tut-btn {
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #f8fafc;
+    background: rgba(30, 41, 59, 0.85);
+    touch-action: manipulation;
+  }
+  .tut-btn.primary { background: rgba(13, 148, 136, 0.85); border-color: #2dd4bf; color: #ecfeff; }
+  .tut-btn.danger { background: rgba(127, 29, 29, 0.65); border-color: rgba(248, 113, 113, 0.65); color: #fee2e2; }
+  @media (max-width: 640px), (max-height: 460px) {
+    #tut-card { top: 54px; right: 8px; width: min(230px, 68vw); padding: 8px 9px; }
+    .tut-title { font-size: 12px; }
+    .tut-desc { font-size: 10.5px; }
+  }
+  #tut-dir {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fef08a;
+    background: rgba(113, 63, 18, 0.45);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    border-radius: 7px;
+    padding: 4px 8px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #tut-dir.hidden { display: none !important; }
+  .tut-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .tut-item { font-size: 11px; line-height: 1.35; color: #e2e8f0; display: flex; gap: 6px; align-items: flex-start; }
+  .tut-item.done { color: #6ee7b7; text-decoration: line-through; opacity: 0.78; }
+  #tut-card.collapsed #tut-body { display: none; }
+  #tut-card.collapsed { width: auto; padding: 6px 10px; }
+  #tut-toggle {
+    border: 1px solid rgba(94, 234, 212, 0.55);
+    background: rgba(15, 23, 42, 0.88);
+    color: #5eead4;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* ===== PENINGKATAN VISUAL & ATMOSFER HOROR SINEMATIK ===== */
+  #c { filter: contrast(1.13) saturate(0.84) brightness(1.02); }
+  #horror-vig {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 46%, rgba(4,7,14,0.52) 78%, rgba(2,4,8,0.88) 100%);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  #horror-vig.danger {
+    box-shadow: inset 0 0 110px rgba(185, 28, 28, 0.58);
+  }
+  #horror-vig.scare {
+    box-shadow: inset 0 0 160px rgba(239, 68, 68, 0.92);
+    background: radial-gradient(ellipse at center, rgba(127,29,29,0.12) 30%, rgba(69,10,10,0.72) 85%, rgba(20,0,0,0.95) 100%);
+  }
+  #crosshair {
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+  #crosshair.aiming {
+    transform: translate(-50%, -50%) scale(1.65);
+    border-color: #fde047 !important;
+    background: rgba(250, 204, 21, 0.85) !important;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+  }
+  /* ===== PC HORROR POST-FX: FILM GRAIN, SCANLINES, STAMINA ===== */
+  #pc-scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 13;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+    transition: opacity 0.2s ease;
+  }
+  #pc-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 14;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: screen;
+    transition: opacity 0.2s ease;
+  }
+  #pc-static-bar {
+    position: fixed;
+    left: 0; right: 0;
+    height: 18px;
+    top: -30px;
+    z-index: 15;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(226, 232, 240, 0.22), rgba(239, 68, 68, 0.16), transparent);
+    opacity: 0;
+  }
+  /* ===== POLISH MENU PC HORROR ===== */
+  @keyframes horrorTitlePulse {
+    0%, 100% { text-shadow: 0 0 18px rgba(220, 38, 38, 0.55), 0 4px 16px rgba(0, 0, 0, 0.9); }
+    50%      { text-shadow: 0 0 32px rgba(239, 68, 68, 0.85), 0 0 8px rgba(254, 202, 202, 0.35), 0 4px 18px rgba(0, 0, 0, 0.95); }
+  }
+  #menu .title { animation: horrorTitlePulse 3.6s ease-in-out infinite; }
+  .mbtn.primary { box-shadow: 0 0 18px rgba(220, 38, 38, 0.28); }
+  /* ===== EKSPANSI: NPC DIALOG, KEYPAD BRANKAS, TERMINAL PC, KUALITAS ===== */
+  .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 12px auto; }
+  .kp-btn {
+    padding: 12px 0; border-radius: 10px; border: 1px solid rgba(148,163,184,0.45);
+    background: rgba(15,23,42,0.9); color: #f8fafc; font-size: 16px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .kp-btn:active { transform: scale(0.94); background: rgba(20,184,166,0.45); }
+  .kp-display {
+    text-align: center; font-family: monospace; font-size: 22px; letter-spacing: 8px;
+    padding: 10px; background: #020617; border: 1.5px solid #2dd4bf; border-radius: 8px; color: #5eead4;
+    margin: 8px auto; max-width: 240px;
+  }
+  .term-box {
+    background: #02120b; border: 1.5px solid #22c55e; border-radius: 10px; padding: 12px;
+    font-family: monospace; color: #86efac; font-size: 12px; line-height: 1.5; max-height: 210px; overflow-y: auto;
+  }
+  .term-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .term-tab {
+    padding: 5px 10px; font-size: 11px; border-radius: 6px; border: 1px solid #22c55e;
+    background: rgba(20,83,45,0.4); color: #bbf7d0; cursor: pointer; font-weight: 700;
+  }
+  .term-tab.active { background: rgba(34,197,94,0.45); color: #f0fdf4; }
+  .slot-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .slot-pill {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.45);
+    background: rgba(15,23,42,0.8); color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .slot-pill.active { border-color: #2dd4bf; background: rgba(20,184,166,0.32); color: #ecfeff; }
 </style>
 </head>
 <body>
 
 <canvas id="c"></canvas>
+<div id="horror-vig"></div>
+<div id="pc-scanlines"></div>
+<canvas id="pc-grain" width="256" height="144"></canvas>
+<div id="pc-static-bar"></div>
 <div id="rain-lens"></div>
 <div id="color-grade"></div>
 <div id="vignette"></div>
@@ -875,6 +1056,7 @@
   <div class="menu-btns">
     <button id="b-continue" class="mbtn cont" disabled><span>LANJUTKAN</span><small id="cont-info">Belum ada permainan tersimpan</small></button>
     <button id="b-play" class="mbtn primary">Mulai Baru (Chapter 1)</button>
+    <button id="b-tutorial" class="mbtn tut">🎓 Mode Tutorial (Latihan Aman)</button>
     <button id="b-chapters" class="mbtn">Pilih Chapter (<span id="ch-open-count">1</span>/21)</button>
     <button id="b-gallery" class="mbtn">🏆 Galeri Ending (<span id="end-count">0</span>/63)</button>
     <button id="b-archive" class="mbtn">📖 Arsip, Lencana &amp; Rekor</button>
@@ -936,6 +1118,25 @@
 <div id="task-chan-bar" style="display:none;position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:55;width:min(260px,76vw);background:rgba(6,10,16,0.92);border:1px solid rgba(94,234,212,0.55);border-radius:10px;padding:7px 10px;pointer-events:none;text-align:center;"><div id="task-chan-lbl" style="font-size:11px;color:#e2e8f0;margin-bottom:5px;font-weight:600;"></div><div style="height:6px;background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden;"><div id="task-chan-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#14b8a6,#38bdf8);"></div></div></div>
 <div id="revive-fx" style="display:none;position:fixed;inset:0;z-index:87;pointer-events:none;background:radial-gradient(circle,rgba(74,222,128,0.18) 25%,rgba(5,46,22,0.72) 100%);opacity:0;transition:opacity 0.2s;"></div>
 <div id="kill-blood-fx" style="display:none;position:fixed;inset:0;z-index:88;pointer-events:none;background:radial-gradient(circle,rgba(180,15,20,0.22) 20%,rgba(90,0,5,0.88) 100%);opacity:0;transition:opacity 0.14s;"></div>
+<div id="tut-card" class="hidden">
+  <div class="tut-top">
+    <span id="tut-badge" class="tut-badge">PANDUAN LANTAI 1</span>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <span id="tut-pct" style="font-size:10px;color:#94a3b8;font-weight:700;">0/4 Misi</span>
+      <button id="tut-toggle" type="button" title="Tutup / Buka panduan">Tutup</button>
+    </div>
+  </div>
+  <div id="tut-body">
+    <div id="tut-title" class="tut-title">Yang Harus Kamu Lakukan:</div>
+    <div id="tut-list" class="tut-list"></div>
+    <div class="tut-track"><div id="tut-fill"></div></div>
+    <div class="tut-actions">
+      <button id="tut-next-fl" class="tut-btn primary" type="button" style="display:none;">⬆ Lanjut ke Lantai 2</button>
+      <button id="tut-exit" class="tut-btn danger" type="button">Keluar</button>
+      <button id="tut-start-main" class="tut-btn primary" type="button" style="display:none;">▶ Mulai Game Utama</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="hidden"></div>
 <div id="modal-bg" class="hidden"><div id="modal-card"></div></div>
 
@@ -1203,6 +1404,15 @@ window.__bootThreeGame(() => {
     heldItem: null,
     hasPistol: false,
     ammo: 0,
+    isTutorial: false,
+    npcTalked: {},
+    npcTrust: {},
+    loreRead: {},
+    breakerSolved: false,
+    safeUnlocked: false,
+    generatorOn: false,
+    phoneAnswered: false,
+    saveSlot: 1,
     floor: 1, // 1..7 (Lantai 1 = 0 hantu, Lantai 2 = 1 hantu, ..., Lantai 7 = 6 hantu!)
     targetX: 0,
     targetZ: 28,
@@ -5973,7 +6183,7 @@ window.__bootThreeGame(() => {
   bindTouchBtn('t-drop', () => dropSelectedItem());
   bindTouchBtn('t-shoot', () => shootPistol());
 
-  function toggleFlash() { state.flashOn = !state.flashOn; document.getElementById('t-flash').classList.toggle('on', state.flashOn); }
+  function toggleFlash() { state.flashOn = !state.flashOn; if (typeof _tut !== 'undefined') _tut.usedToggle = true; document.getElementById('t-flash').classList.toggle('on', state.flashOn); }
   function doJump() {
     if (mode !== 'PLAYING' || state.hiding || state.respawning || !player.grounded) return;
     if (state.crouch) {
@@ -6819,13 +7029,24 @@ window.__bootThreeGame(() => {
     const _fl = Math.max(1, Math.min(7, state.floor || 1));
     applyFloorMissionTheme(_fl);
     lockedDoors.forEach(d => {
-      d.unlocked = false;
-      d.open = false;
-      d.animAngle = 0;
-      d.targetAngle = 0;
-      d.pivot.rotation.y = 0;
-      d.lockBox.visible = true;
-      d.lockMat.color.setHex(d.lockColor);
+      const playerInsideWest = (d.id === 'door_west' && player.x < -9.0 && player.z > 0 && player.z < 28);
+      const playerInsideEast = (d.id === 'door_east' && player.x > 9.0 && player.z > -24 && player.z < 0);
+      if (playerInsideWest || playerInsideEast) {
+        d.unlocked = true;
+        d.open = true;
+        d.targetAngle = d.axis === 'x' && d.x > 0 ? -Math.PI * 0.56 : Math.PI * 0.56;
+        d.animAngle = d.targetAngle;
+        d.pivot.rotation.y = d.targetAngle;
+        d.lockBox.visible = false;
+      } else {
+        d.unlocked = false;
+        d.open = false;
+        d.animAngle = 0;
+        d.targetAngle = 0;
+        d.pivot.rotation.y = 0;
+        d.lockBox.visible = true;
+        d.lockMat.color.setHex(d.lockColor);
+      }
     });
     taskKeys.forEach(k => {
       const sp = shuffle ? k.spots[Math.floor(Math.random() * k.spots.length)] : k.spots[0];
@@ -6894,6 +7115,7 @@ window.__bootThreeGame(() => {
       return;
     }
     if ((state.ammo || 0) <= 0) {
+      pistolRecoil = 0.24;
       try { sfx.click(); } catch {}
       toast('Amunisi KOSONG! Cari 5 amunisi yang tersebar di lantai ini.');
       return;
@@ -6925,6 +7147,7 @@ window.__bootThreeGame(() => {
       if (score > bestScore) { bestScore = score; hitGhost = gh; }
     }
     if (hitGhost) {
+      if (typeof _tut !== 'undefined') _tut.shotGhost = true;
       hitGhost.stunT = 20.0; // PINGSAN 20 DETIK lalu bangun kembali!
       hitGhost.knockedOut = true;
       hitGhost.chasing = false;
@@ -6963,6 +7186,544 @@ window.__bootThreeGame(() => {
     droppedItems.push({ x: px, z: pz, item: it, mesh: dg });
   }
 
+
+  /* =========================================================
+     EKSPANSI: NPC 3D, PUZZLE INTERAKTIF, OBJEK LINGKUNGAN & AUDIO SPASIAL 3D
+  ========================================================= */
+  const worldNPCs = [];
+  const worldInteractables = []; // Brankas, Komputer, Generator, Telepon, Laci Obat
+  const SAFE_CODE = '2407';
+
+  // Helper Audio Spasial 3D (stereo panning kiri/kanan + peredaman jarak)
+  function playSpatialSound(wx, wz, freq = 520, dur = 0.22, vol = 0.35, type = 'sine') {
+    try {
+      sfx.init();
+      const ctx = sfx.ctx;
+      if (!ctx || settings.muted) return;
+      const dx = wx - player.x, dz = wz - player.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 34) return;
+      const att = Math.max(0.03, 1 - dist / 34);
+      const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+      const panVal = Math.max(-1, Math.min(1, (dx * rx + dz * rz) / Math.max(1, dist)));
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol * att * (settings.vol || 0.8), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = panVal;
+        osc.connect(gain).connect(pan).connect(ctx.destination);
+      } else {
+        osc.connect(gain).connect(ctx.destination);
+      }
+      osc.start(now); osc.stop(now + dur + 0.02);
+    } catch {}
+  }
+
+  // Tekstur PBR Prosedural Kulit & Kain (bump + subtle weave/pore grain, 100% offline!)
+  function makeProceduralTex(kind, baseHex) {
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    const ctx = cv.getContext('2d');
+    const col = new THREE.Color(baseHex);
+    ctx.fillStyle = `#${col.getHexString()}`;
+    ctx.fillRect(0, 0, 128, 128);
+    if (kind === 'fabric') {
+      ctx.fillStyle = 'rgba(0,0,0,0.06)';
+      for (let y = 0; y < 128; y += 4) ctx.fillRect(0, y, 128, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      for (let x = 0; x < 128; x += 4) ctx.fillRect(x, 0, 1, 128);
+    } else if (kind === 'stripes') {
+      ctx.fillStyle = 'rgba(148,163,184,0.28)';
+      for (let x = 0; x < 128; x += 12) ctx.fillRect(x, 0, 4, 128);
+    }
+    for (let i = 0; i < 420; i++) {
+      const a = Math.random() * 0.055;
+      ctx.fillStyle = Math.random() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`;
+      ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Model NPC 3D Artikulasi Detail (Wajah Lengkap, Rambut, Tangan, Sepatu, Aksesori Peran, PBR Kain & Kulit)
+  function buildNPCModel(cfg) {
+    const g = new THREE.Group();
+    const isPatient = cfg.id === 'pasien_dika';
+    const isDoctor  = cfg.id === 'dr_hendra';
+    const isNurse   = cfg.id === 'suster_rina';
+    const isGuard   = cfg.id === 'pak_anton';
+
+    const skinTex  = makeProceduralTex('skin', cfg.skinHex || 0xc89d7c);
+    const clothTex = makeProceduralTex(isPatient ? 'stripes' : 'fabric', cfg.clothHex);
+    const pantTex  = makeProceduralTex('fabric', cfg.pantHex || 0x1e293b);
+
+    const skinMat  = new THREE.MeshStandardMaterial({ map: skinTex, roughness: 0.62, metalness: 0.03 });
+    const clothMat = new THREE.MeshStandardMaterial({ map: clothTex, roughness: 0.84, metalness: 0.04 });
+    const pantMat  = new THREE.MeshStandardMaterial({ map: pantTex, roughness: 0.88, metalness: 0.03 });
+    const shoeMat  = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.25 });
+    const hairMat  = new THREE.MeshStandardMaterial({ color: cfg.hairHex || 0x18181b, roughness: 0.92 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72 });
+
+    // Kaki berartikulasi + sepatu realistis
+    [-0.105, 0.105].forEach(lx => {
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.42, 12), pantMat);
+      thigh.position.set(lx, 0.60, 0); g.add(thigh);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), pantMat);
+      knee.position.set(lx, 0.39, 0.01); g.add(knee);
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.054, 0.34, 12), pantMat);
+      calf.position.set(lx, 0.22, 0); g.add(calf);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.085, 0.24), shoeMat);
+      shoe.position.set(lx, 0.045, 0.045); g.add(shoe);
+    });
+
+    // Pinggul & torso berproporsi manusia
+    const bodyGrp = new THREE.Group();
+    bodyGrp.position.y = 0.82;
+    if (isPatient) bodyGrp.rotation.x = 0.14; // Pasien agak membungkuk cemas
+
+    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.175, 0.18, 14), pantMat);
+    hips.position.y = 0.04; bodyGrp.add(hips);
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.165, 0.50, 14), clothMat);
+    chest.position.y = 0.34; chest.scale.set(1.06, 1, 0.72); bodyGrp.add(chest);
+    const shoulderBar = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.42, 10), clothMat);
+    shoulderBar.rotation.z = Math.PI / 2; shoulderBar.position.y = 0.55; bodyGrp.add(shoulderBar);
+
+    // Jas Dokter / Apresiasi Perawat / Sabuk Satpam
+    if (isDoctor) {
+      const coatTail = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.34, 14), whiteMat);
+      coatTail.position.y = -0.02; coatTail.scale.set(1.05, 1, 0.76); bodyGrp.add(coatTail);
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.28, 0.02), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 }));
+      tie.position.set(0, 0.40, 0.148); bodyGrp.add(tie);
+      // Stetoskop melingkar di leher
+      const steth = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 8, 18, Math.PI * 1.15), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.6 }));
+      steth.rotation.x = Math.PI * 0.42; steth.rotation.z = -Math.PI * 0.08; steth.position.set(0, 0.54, 0.07); bodyGrp.add(steth);
+      const stTip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.016, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+      stTip.rotation.x = Math.PI / 2; stTip.position.set(0.04, 0.42, 0.155); bodyGrp.add(stTip);
+    } else if (isNurse) {
+      const apron = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.025), whiteMat);
+      apron.position.set(0, 0.20, 0.145); bodyGrp.add(apron);
+      const badge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.012), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      badge.position.set(-0.08, 0.42, 0.158); bodyGrp.add(badge);
+    } else if (isGuard) {
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.055, 14), shoeMat);
+      belt.position.y = 0.09; belt.scale.set(1.06, 1, 0.74); bodyGrp.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.025), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.25 }));
+      buckle.position.set(0, 0.09, 0.14); bodyGrp.add(buckle);
+      const radio = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 0.04), shoeMat);
+      radio.position.set(-0.18, 0.11, 0.06); bodyGrp.add(radio);
+    }
+
+    // Lengan kiri & kanan dengan siku & tangan detail
+    const armPivots = [];
+    [-1, 1].forEach(side => {
+      const ap = new THREE.Group();
+      ap.position.set(side * 0.245, 0.54, 0);
+      const uArm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.26, 10), clothMat);
+      uArm.position.y = -0.13; ap.add(uArm);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), clothMat);
+      elbow.position.y = -0.26; ap.add(elbow);
+      const fArm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 0.25, 10), isDoctor || isGuard ? clothMat : skinMat);
+      fArm.position.set(0, -0.37, 0.025); fArm.rotation.x = -0.18; ap.add(fArm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), skinMat);
+      hand.scale.set(0.85, 1.15, 0.65); hand.position.set(0, -0.50, 0.055); ap.add(hand);
+      bodyGrp.add(ap);
+      armPivots.push(ap);
+    });
+
+    // Leher & Kepala detail (hidung, alis, telinga, kelopak mata berkedip, bibir, rambut/topi)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.064, 0.12, 10), skinMat);
+    neck.position.y = 0.63; bodyGrp.add(neck);
+
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.78, 0.01);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.132, 16, 16), skinMat);
+    head.scale.set(0.90, 1.08, 0.96); headPivot.add(head);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.052, 6), skinMat);
+    nose.rotation.x = Math.PI * 0.42; nose.position.set(0, -0.006, 0.132); headPivot.add(nose);
+    [-0.122, 0.122].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), skinMat);
+      ear.scale.set(0.5, 1.0, 0.75); ear.position.set(ex, 0.005, 0); headPivot.add(ear);
+    });
+    // Mata + alis + kelopak berkedip
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const lidL = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, 0.012), skinMat);
+    lidL.position.set(-0.042, 0.026, 0.122); headPivot.add(lidL);
+    const lidR = lidL.clone(); lidR.position.x = 0.042; headPivot.add(lidR);
+    [-0.042, 0.042].forEach(ex => {
+      const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), whiteMat);
+      eyeW.position.set(ex, 0.018, 0.114); headPivot.add(eyeW);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.010, 6, 6), eyeMat);
+      pupil.position.set(ex, 0.018, 0.129); headPivot.add(pupil);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.010, 0.014), hairMat);
+      brow.position.set(ex, 0.048, 0.122); brow.rotation.z = isPatient ? (ex < 0 ? 0.22 : -0.22) : 0; headPivot.add(brow);
+    });
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.010, 0.014), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.7 }));
+    mouth.position.set(0, -0.056, 0.118); headPivot.add(mouth);
+
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.140, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+    hairCap.position.y = 0.028; hairCap.scale.set(0.92, 1.06, 0.98); headPivot.add(hairCap);
+
+    // Topi Perawat / Topi Satpam
+    if (isNurse) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.065, 0.08), whiteMat);
+      cap.position.set(0, 0.15, 0.02); headPivot.add(cap);
+      const cr = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.012, 0.085), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      cr.position.set(0, 0.15, 0.02); headPivot.add(cr);
+    } else if (isGuard) {
+      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.138, 0.085, 14), pantMat);
+      hat.position.set(0, 0.13, 0.01); headPivot.add(hat);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.11), shoeMat);
+      visor.position.set(0, 0.095, 0.12); headPivot.add(visor);
+    }
+
+    bodyGrp.add(headPivot);
+    g.add(bodyGrp);
+
+    // Indikator lingkaran halus di kaki NPC
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.40, 0.49, 20),
+      new THREE.MeshBasicMaterial({ color: cfg.accentHex || 0x5eead4, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+
+    g.position.set(cfg.x, 0, cfg.z);
+    scene.add(g);
+    return { ...cfg, mesh: g, bodyGrp, torso: bodyGrp, headPivot, armL: armPivots[0], armR: armPivots[1], lidL, lidR, mouth };
+  }
+
+  const _npcDefs = [
+    {
+      id: 'dr_hendra', name: 'Dr. Hendra', role: 'Dokter Senior',
+      x: -5.5, z: 32.5, clothHex: 0xf1f5f9, pantHex: 0x334155, hairHex: 0x374151, accentHex: 0x38bdf8,
+      lines: [
+        'Bima, dengar baik-baik... Rumah sakit ini menyimpan arsip eksperimen tahun 2004.',
+        'Brankas kode di lobi menyimpan catatan penting. Coba periksa Komputer Rekam Medis di dekat resepsionis untuk melihat kodenya.',
+        'Kalau bertemu hantu, gunakan Pistolmu — satu tembakan membuatnya pingsan 20 detik!'
+      ]
+    },
+    {
+      id: 'suster_rina', name: 'Suster Rina', role: 'Perawat Jaga',
+      x: 5.5, z: 32.5, clothHex: 0x0ea5e9, pantHex: 0xe2e8f0, hairHex: 0x1e1b4b, accentHex: 0x5eead4,
+      lines: [
+        'Setiap lantai punya 4 misi berbeda. Ambil kunci di sayap seberang, lalu buka pintu pakai tombol Tangan.',
+        'Jangan lupa, di setiap lantai hanya ada tepat 5 kotak amunisi. Hemat pelurumu!',
+        'Jika dikejar, langsung lari ke Zona Aman lobi atau sembunyi di dalam lemari.'
+      ]
+    },
+    {
+      id: 'pak_anton', name: 'Pak Anton', role: 'Penjaga Keamanan',
+      x: -4.8, z: 18.0, clothHex: 0x1e293b, pantHex: 0x0f172a, hairHex: 0x27272a, accentHex: 0xfacc15,
+      lines: [
+        'Generator cadangan ada di sisi kanan koridor. Menyalakannya akan membantu menstabilkan lampu darurat.',
+        'Hantu-hantu itu tidak bisa melihat menembus dinding, tapi mereka bisa MENDENGAR suara langkah lari dan tembakan!',
+        'Kalau telepon darurat berdering, angkat saja — kadang ada petunjuk penting dari lantai atas.'
+      ]
+    },
+    {
+      id: 'pasien_dika', name: 'Pasien #07 (Dika)', role: 'Saksi Misterius',
+      x: 4.8, z: -2.0, clothHex: 0x64748b, pantHex: 0x475569, hairHex: 0x09090b, accentHex: 0xc084fc,
+      lines: [
+        'Kodenya... tanggal kebakaran terakhir... 2407... jangan sampai mereka tahu aku yang memberitahumu...',
+        'Ada ruang rahasia dan 63 ending berbeda tergantung bukti, keputusan, dan siapa yang kamu percaya.'
+      ]
+    }
+  ];
+  _npcDefs.forEach(d => worldNPCs.push(buildNPCModel(d)));
+
+  function openNPCDialog(npc) {
+    state.npcTalked[npc.id] = true;
+    const msgList = npc.lines.map(t => `<p style="margin:6px 0;color:#e2e8f0;font-size:13px;line-height:1.45;">"${t}"</p>`).join('');
+    playSpatialSound(npc.x, npc.z, 440, 0.14, 0.2, 'triangle');
+    openModal(`
+      <div style="text-align:left;">
+        <div style="font-size:11px;color:#5eead4;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">${npc.role}</div>
+        <h3 style="margin:2px 0 8px;color:#f8fafc;">${npc.name}</h3>
+        <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(94,234,212,0.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          ${msgList}
+        </div>
+        <div class="brow" style="justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="npc-suspect" style="border-color:rgba(248,113,113,0.65);color:#fecaca;">🤨 Curigai</button>
+          <button class="btn primary" id="npc-trust">🤝 Percaya</button>
+        </div>
+      </div>
+    `);
+    const tr = document.getElementById('npc-trust');
+    const su = document.getElementById('npc-suspect');
+    if (tr) tr.addEventListener('click', () => {
+      state.npcTrust[npc.id] = 'trust';
+      saveGameState();
+      closeModal('PLAYING');
+      toast(`🤝 Kamu memilih MEMPERCAYAI ${npc.name}. Hubungan tercatat di alur cerita.`);
+    });
+    if (su) su.addEventListener('click', () => {
+      state.npcTrust[npc.id] = 'suspect';
+      saveGameState();
+      closeModal('PLAYING');
+      toast(`🤨 Kamu memilih MENCURIGAI ${npc.name}. Keputusan ini akan memengaruhi ending.`);
+    });
+    saveGameState();
+  }
+
+  // Interactive 3D Props: Brankas Kode, Komputer Rekam Medis, Generator, Telepon Dinding, Laci Obat
+  function addWorldPropObj(cfg, mesh) {
+    mesh.position.set(cfg.x, 0, cfg.z);
+    scene.add(mesh);
+    const obj = { ...cfg, mesh, used: false };
+    worldInteractables.push(obj);
+    return obj;
+  }
+
+  // 1) Brankas Kode (Kode: 2407 — bisa ditemukan lewat Dokumen / Pasien / Komputer!)
+  const _safeGrp = new THREE.Group();
+  const _sBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.95, 0.72), mkFastMat({ color: 0x334155, roughness: 0.4, metalness: 0.85 }));
+  _sBody.position.y = 0.48; _safeGrp.add(_sBody);
+  const _sPad = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.34), new THREE.MeshBasicMaterial({ color: 0x2dd4bf }));
+  _sPad.position.set(0.18, 0.56, 0.37); _safeGrp.add(_sPad);
+  const _sDial = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), mkFastMat({ color: 0x94a3b8, metalness: 0.9, roughness: 0.25 }));
+  _sDial.rotation.x = Math.PI / 2; _sDial.position.set(-0.14, 0.56, 0.37); _safeGrp.add(_sDial);
+  const _sHandle = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.06), mkFastMat({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.2 }));
+  _sHandle.position.set(-0.14, 0.38, 0.37); _safeGrp.add(_sHandle);
+  addWorldPropObj({ id: 'safe_box', kind: 'safe', label: 'Brankas Kode Rahasia', x: -3.6, z: 30.2 }, _safeGrp);
+
+  // 2) Komputer Rekam Medis CRT
+  const _pcGrp = new THREE.Group();
+  const _pcStand = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.82, 0.6), mkFastMat({ color: 0x1e293b, roughness: 0.7 }));
+  _pcStand.position.y = 0.41; _pcGrp.add(_pcStand);
+  const _pcMon = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.46, 0.42), mkFastMat({ color: 0x475569, roughness: 0.5 }));
+  _pcMon.position.y = 1.05; _pcGrp.add(_pcMon);
+  const _pcScr = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.34), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  _pcScr.position.set(0, 1.06, 0.22); _pcGrp.add(_pcScr);
+  const _pcKb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.18), mkFastMat({ color: 0x94a3b8, roughness: 0.6 }));
+  _pcKb.position.set(0, 0.84, 0.20); _pcGrp.add(_pcKb);
+  addWorldPropObj({ id: 'terminal_pc', kind: 'computer', label: 'Komputer Rekam Medis', x: 3.4, z: 30.2 }, _pcGrp);
+
+  // 3) Generator Utama
+  const _genGrp = new THREE.Group();
+  const _gBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 0.95), mkFastMat({ color: 0x991b1b, roughness: 0.5, metalness: 0.6 }));
+  _gBase.position.y = 0.58; _genGrp.add(_gBase);
+  const _gLight = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+  _gLight.position.set(0, 1.25, 0); _genGrp.add(_gLight);
+  for (let fi = -2; fi <= 2; fi++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.98), mkFastMat({ color: 0x1f2937, metalness: 0.7, roughness: 0.45 }));
+    fin.position.set(fi * 0.22, 0.56, 0); _genGrp.add(fin);
+  }
+  const _gPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), mkFastMat({ color: 0x475569, metalness: 0.85, roughness: 0.3 }));
+  _gPipe.position.set(0.48, 1.38, -0.2); _genGrp.add(_gPipe);
+  addWorldPropObj({ id: 'generator_unit', kind: 'generator', label: 'Generator Listrik Utama', x: 6.2, z: 12.0 }, _genGrp);
+
+  // 4) Telepon Dinding Darurat
+  const _phGrp = new THREE.Group();
+  const _phBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.2), mkFastMat({ color: 0x111827, roughness: 0.45 }));
+  _phBox.position.y = 1.45; _phGrp.add(_phBox);
+  const _phLed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  _phLed.position.set(0, 1.62, 0.11); _phGrp.add(_phLed);
+  addWorldPropObj({ id: 'wall_phone', kind: 'phone', label: 'Telepon Darurat', x: -6.8, z: 6.0 }, _phGrp);
+
+  // 5) Kotak Obat / Laci Medis (berisi Perban + Amunisi bonus!)
+  const _drGrp = new THREE.Group();
+  const _drBox = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.62, 0.55), mkFastMat({ color: 0xe2e8f0, roughness: 0.45 }));
+  _drBox.position.y = 0.31; _drGrp.add(_drBox);
+  const _drCross = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.57), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  _drCross.position.y = 0.36; _drGrp.add(_drCross);
+  addWorldPropObj({ id: 'med_drawer', kind: 'drawer', label: 'Laci Obat Medis', x: 6.4, z: -20.0 }, _drGrp);
+
+  // Panel Saklar Listrik Urutan (Puzzle 4 saklar: 3 -> 1 -> 4 -> 2!)
+  const _brkGrp = new THREE.Group();
+  const _bBox = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.96, 0.26), mkFastMat({ color: 0x475569, roughness: 0.45, metalness: 0.72 }));
+  _bBox.position.y = 1.42; _brkGrp.add(_bBox);
+  const _bLed = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+  _bLed.position.set(0, 1.76, 0.15); _brkGrp.add(_bLed);
+  addWorldPropObj({ id: 'breaker_panel', kind: 'breaker', label: 'Panel Listrik Urutan', x: 6.2, z: 22.0 }, _brkGrp);
+
+  function openBreakerPuzzleModal() {
+    if (state.breakerSolved) {
+      toast('⚡ Panel listrik sudah aktif dan stabil!');
+      return;
+    }
+    const targetSeq = [3, 1, 4, 2];
+    let curSeq = [];
+    openModal(`
+      <div style="text-align:center;">
+        <h3 style="margin:0 0 4px;color:#fde047;">⚡ Puzzle Panel Listrik</h3>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Petunjuk pada label karat: <b>3 → 1 → 4 → 2</b></div>
+        <div id="brk-prog" class="kp-display" style="letter-spacing:4px;font-size:16px;">Urutan: -</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin:12px 0;">
+          ${[1,2,3,4].map(n => `<button class="kp-btn brk-btn" data-n="${n}" style="width:52px;">${n}</button>`).join('')}
+        </div>
+        <button class="btn" id="brk-close">Tutup</button>
+      </div>
+    `);
+    const pr = document.getElementById('brk-prog');
+    document.querySelectorAll('.brk-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = parseInt(btn.getAttribute('data-n'), 10);
+        curSeq.push(n);
+        if (pr) pr.textContent = 'Urutan: ' + curSeq.join(' → ');
+        try { sfx.click(); } catch {}
+        const pos = curSeq.length - 1;
+        if (curSeq[pos] !== targetSeq[pos]) {
+          curSeq = [];
+          try { sfx.locked(); } catch {}
+          if (pr) pr.textContent = 'Salah! Ulangi: -';
+          return;
+        }
+        if (curSeq.length === targetSeq.length) {
+          state.breakerSolved = true;
+          state.hp = Math.min(100, state.hp + 20);
+          _bLed.material.color.setHex(0x22c55e);
+          try { sfx.unlock(); } catch {}
+          closeModal('PLAYING');
+          updateHUD();
+          saveGameState();
+          toast('⚡ Panel Listrik aktif sesuai urutan! Lampu koridor lebih stabil (+20 Darah).');
+        }
+      });
+    });
+    const cl = document.getElementById('brk-close');
+    if (cl) cl.addEventListener('click', () => closeModal('PLAYING'));
+  }
+
+  function openSafeKeypadModal() {
+    if (state.safeUnlocked) {
+      toast('Brankas sudah terbuka sebelumnya.');
+      return;
+    }
+    let entered = '';
+    openModal(`
+      <div style="text-align:center;">
+        <h3 style="margin:0 0 4px;color:#f8fafc;">🔒 Brankas Kode Rahasia</h3>
+        <div style="font-size:11.5px;color:#94a3b8;">Masukkan 4 digit kode (cari petunjuk dari Pasien atau Komputer).</div>
+        <div id="kp-disp" class="kp-display">____</div>
+        <div class="kp-grid">
+          ${[1,2,3,4,5,6,7,8,9,'C',0,'OK'].map(k => `<button class="kp-btn" data-k="${k}">${k}</button>`).join('')}
+        </div>
+        <button class="btn" id="kp-close" style="margin-top:4px;">Tutup</button>
+      </div>
+    `);
+    const disp = document.getElementById('kp-disp');
+    const sync = () => { if (disp) disp.textContent = entered.padEnd(4, '_'); };
+    document.querySelectorAll('.kp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-k');
+        if (k === 'C') { entered = ''; sync(); }
+        else if (k === 'OK') {
+          if (entered === SAFE_CODE) {
+            state.safeUnlocked = true;
+            state.ammo = (state.ammo || 0) + 2;
+            state.hp = Math.min(100, state.hp + 25);
+            try { sfx.unlock(); } catch {}
+            closeModal('PLAYING');
+            updateHUD();
+            saveGameState();
+            toast('🔓 Brankas terbuka! Dapat +2 Amunisi Pistol & +25 Darah!');
+          } else {
+            entered = ''; sync();
+            try { sfx.locked(); } catch {}
+            toast('❌ Kode salah! Cek Komputer Rekam Medis atau bicara dengan Pasien #07.');
+          }
+        } else if (entered.length < 4) {
+          entered += k; sync();
+          try { sfx.click(); } catch {}
+        }
+      });
+    });
+    const cl = document.getElementById('kp-close');
+    if (cl) cl.addEventListener('click', () => closeModal('PLAYING'));
+  }
+
+  function openComputerModal() {
+    const logs = [
+      { id: 'sejarah', lbl: 'SEJARAH RS', txt: `ARSIP PENDIRIAN (1988)
+Rumah Sakit Harapan (kini RS Terlarang) dibangun di atas lahan bekas karantina lama.
+Pada 1998, manajemen membuka sayap bawah tanah untuk riset "Proyek Resonansi" yang disembunyikan dari publik.` },
+      { id: 'insiden', lbl: 'INSIDEN 2004', txt: `LAPORAN INSIDEN #204 (24/07/2004)
+Kebakaran di lantai 4 memutus daya utama dan mengunci pintu bangsal.
+Evakuasi terlambat. Brankas Lobi disetel ke tanggal tragedi: 2407.` },
+      { id: 'staf', lbl: 'DOKTER & PERAWAT', txt: `CATATAN STAF INTI
+• Dr. Hendra: Kepala riset yang menyesal dan berusaha menutup proyek.
+• Suster Rina: Saksi yang menyimpan daftar nama pasien hilang.
+• Pak Anton: Satpam malam yang mengunci arsip demi keselamatan Bima.` },
+      { id: 'pasien07', lbl: 'PASIEN #07', txt: `REKAMAN SUARA — DIKA PRATAMA
+"Suara dari generator itu bukan mesin... itu panggilan dari lantai 7. Mereka menunggu keluarga penyintas kembali."
+Catatan: Terhubung langsung dengan masa kecil Bima.` },
+      { id: 'entitas', lbl: 'ENTITAS & BIMA', txt: `DOKUMEN RAHASIA: ASAL-USUL ENTITAS
+Entitas Utama lahir dari kegagalan Proyek Resonansi saat kebakaran 2004.
+Bima ternyata pernah dirawat di Ruang Isolasi pada tahun itu—itu sebabnya ia terpanggil kembali.` },
+      { id: 'ending', lbl: 'RAHASIA ENDING', txt: `CATATAN PENYELIDIKAN (63 ENDING)
+Ending tersembunyi dipengaruhi oleh:
+• Kepercayaan terhadap Dr. Hendra, Suster Rina, Pak Anton & Dika
+• Membuka Brankas (2407) & menyalakan Generator
+• Menjawab Telepon Darurat & jumlah bukti/arsip yang dibaca.` }
+    ];
+    state.loreRead[logs[0].id] = true;
+    openModal(`
+      <div style="text-align:left;">
+        <h3 style="margin:0 0 8px;color:#86efac;font-family:monospace;">> TERMINAL RS TERLARANG</h3>
+        <div class="term-tabs">
+          ${logs.map((l, i) => `<button class="term-tab ${i===0?'active':''}" data-i="${i}">${l.lbl}</button>`).join('')}
+        </div>
+        <pre id="term-out" class="term-box" style="white-space:pre-wrap;margin:0 0 10px;">${logs[0].txt}</pre>
+        <div class="brow" style="justify-content:flex-end;">
+          <button class="btn primary" id="term-close">Keluar Terminal</button>
+        </div>
+      </div>
+    `);
+    const out = document.getElementById('term-out');
+    document.querySelectorAll('.term-tab').forEach(tb => {
+      tb.addEventListener('click', () => {
+        document.querySelectorAll('.term-tab').forEach(x => x.classList.remove('active'));
+        tb.classList.add('active');
+        const idx = parseInt(tb.getAttribute('data-i'), 10) || 0;
+        if (out) out.textContent = logs[idx].txt;
+        if (logs[idx] && logs[idx].id) state.loreRead[logs[idx].id] = true;
+        try { sfx.click(); } catch {}
+        saveGameState();
+      });
+    });
+    const cl = document.getElementById('term-close');
+    if (cl) cl.addEventListener('click', () => closeModal('PLAYING'));
+  }
+
+  function handleWorldInteractable(obj) {
+    triggerGrabAnim();
+    if (obj.kind === 'safe') openSafeKeypadModal();
+    else if (obj.kind === 'breaker') openBreakerPuzzleModal();
+    else if (obj.kind === 'computer') openComputerModal();
+    else if (obj.kind === 'generator') {
+      if (state.generatorOn) { toast('⚡ Generator sudah menyala!'); return; }
+      state.generatorOn = true;
+      obj.used = true;
+      _gLight.material.color.setHex(0x22c55e);
+      playSpatialSound(obj.x, obj.z, 90, 0.85, 0.55, 'sawtooth');
+      toast('⚡ Generator Listrik menyala! Lampu darurat koridor menjadi lebih stabil.');
+      saveGameState();
+    } else if (obj.kind === 'phone') {
+      state.phoneAnswered = true;
+      obj.used = true;
+      _phLed.material.color.setHex(0x22c55e);
+      playSpatialSound(obj.x, obj.z, 620, 0.25, 0.35, 'square');
+      sub('Suara Misterius', '"Jangan percaya pintu yang terbuka sendiri... kode brankas adalah 2407."', 5.0);
+      toast('📞 Pesan suara diterima! Cek subtitle di bawah layar.');
+      saveGameState();
+    } else if (obj.kind === 'drawer') {
+      if (obj.used) { toast('Laci obat sudah kosong.'); return; }
+      obj.used = true;
+      state.hp = Math.min(100, state.hp + 35);
+      state.ammo = (state.ammo || 0) + 1;
+      try { sfx.pickup(); } catch {}
+      updateHUD();
+      saveGameState();
+      toast('🧰 Laci obat dibuka! +35 Darah & +1 Amunisi bonus.');
+    }
+  }
+
   function getAimedTarget() {
     if (state.hiding) return { kind: 'exit_locker', label: 'Keluar dari Lemari', obj: null };
     const cp = Math.cos(player.pitch);
@@ -6993,7 +7754,7 @@ window.__bootThreeGame(() => {
     lockedDoors.forEach(d => {
       const hasK = state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === d.keyId;
       const lbl = d.unlocked
-        ? (d.open ? `Tutup ${d.name}` : `Buka ${d.name}`)
+        ? `🔓 ${d.name} (Sudah Terbuka)`
         : (hasK ? `🔓 Buka ${d.name} (${d.keyName})` : `🔒 ${d.name} — Butuh ${d.keyName}`);
       testCandidate('locked_door', lbl, d, d.x, 1.45, d.z, 5.6, 0.86);
     });
@@ -7004,6 +7765,8 @@ window.__bootThreeGame(() => {
       const lbl = hasK ? `Aktifkan ${p.name}` : `🔒 ${p.name} — Butuh ${p.reqKeyName}`;
       testCandidate('task_panel', lbl, p, p.x, 1.1, p.z, 5.6, 0.88);
     });
+    worldNPCs.forEach(n => testCandidate('npc', `Bicara: ${n.name}`, n, n.x, 1.35, n.z, 4.8, 0.88));
+    worldInteractables.forEach(w => testCandidate('wprop', w.label, w, w.x, 1.0, w.z, 4.8, 0.88));
     if (pistolPickup && !pistolPickup.taken) {
       testCandidate('pistol', 'Ambil Pistol (Amunisi Kosong)', pistolPickup, pistolPickup.x, 0.45, pistolPickup.z, 5.4, 0.90);
     }
@@ -7130,7 +7893,7 @@ window.__bootThreeGame(() => {
         if (state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === d.keyId) {
           d.unlocked = true;
           d.open = true;
-          d.targetAngle = Math.PI * 0.56;
+          d.targetAngle = d.axis === 'x' && d.x > 0 ? -Math.PI * 0.56 : Math.PI * 0.56;
           d.lockMat.color.setHex(0x22c55e);
           d.lockBox.visible = false;
           state.heldItem = null; // kunci terpakai
@@ -7144,10 +7907,11 @@ window.__bootThreeGame(() => {
           toast(`🔒 Terkunci! Pegang ${d.keyName} lalu tekan tombol Tangan untuk membuka.`);
         }
       } else {
-        d.open = !d.open;
-        d.targetAngle = d.open ? Math.PI * 0.56 : 0;
+        // Pastikan pintu yang sudah dibuka kuncinya tetap TERBUKA agar pemain tidak pernah terkunci di dalam!
+        d.open = true;
+        d.targetAngle = d.axis === 'x' && d.x > 0 ? -Math.PI * 0.56 : Math.PI * 0.56;
         try { sfx.click(); } catch {}
-        toast(d.open ? `${d.name} dibuka.` : `${d.name} ditutup.`);
+        toast(`🔓 ${d.name} sudah terbuka — silakan lewat.`);
       }
       return;
     }
@@ -7203,6 +7967,8 @@ window.__bootThreeGame(() => {
       updateHUD();
       return;
     }
+    if (target.kind === 'npc') { openNPCDialog(target.obj); return; }
+    if (target.kind === 'wprop') { handleWorldInteractable(target.obj); return; }
     if (target.kind === 'locker') {
       toggleHideSpot(target.obj);
       return;
@@ -7303,6 +8069,227 @@ window.__bootThreeGame(() => {
     }
   }
 
+
+  // Suara teriakan jumpscare hantu lewat (sintesis berlapis Web Audio — 100% selalu bunyi!)
+  function playPassingScreamSFX() {
+    try {
+      sfx.init();
+      const ctx = sfx.ctx;
+      if (!ctx || settings.muted) return;
+      const now = ctx.currentTime;
+      const vol = Math.min(1.0, (settings.vol || 0.8) * 1.15);
+
+      // Layer 1: Jeritan frekuensi tinggi melengkung (shriek)
+      [740, 1110, 1490].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq * 1.15, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.62, now + 0.55);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.92, now + 0.22);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime((idx === 0 ? 0.26 : 0.16) * vol, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1600 - idx * 220, now);
+        bp.Q.value = 2.4;
+        osc.connect(bp).connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      });
+
+      // Layer 2: Desis teriakan udara (filtered noise burst)
+      const nLen = Math.floor(ctx.sampleRate * 0.55);
+      const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+      const data = nBuf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.22));
+      }
+      const nSrc = ctx.createBufferSource();
+      nSrc.buffer = nBuf;
+      const nFilt = ctx.createBiquadFilter();
+      nFilt.type = 'bandpass';
+      nFilt.frequency.setValueAtTime(2200, now);
+      nFilt.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.42 * vol, now);
+      nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.52);
+      nSrc.connect(nFilt).connect(nGain).connect(ctx.destination);
+      nSrc.start(now);
+
+      // Layer 3: Dentuman bass kejut (horror stinger)
+      const bass = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      bass.type = 'sine';
+      bass.frequency.setValueAtTime(110, now);
+      bass.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+      bGain.gain.setValueAtTime(0.55 * vol, now);
+      bGain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+      bass.connect(bGain).connect(ctx.destination);
+      bass.start(now);
+      bass.stop(now + 0.5);
+    } catch {}
+  }
+
+  // Partikel debu & abu atmosfer melayang di udara rumah sakit (ringan & sinematik!)
+  const DUST_COUNT = 220;
+  const _dustGeo = new THREE.BufferGeometry();
+  const _dustPos = new Float32Array(DUST_COUNT * 3);
+  for (let i = 0; i < DUST_COUNT; i++) {
+    _dustPos[i * 3]     = (Math.random() - 0.5) * 62;
+    _dustPos[i * 3 + 1] = 0.35 + Math.random() * 4.1;
+    _dustPos[i * 3 + 2] = -52 + Math.random() * 94;
+  }
+  _dustGeo.setAttribute('position', new THREE.BufferAttribute(_dustPos, 3));
+  const _dustMat = new THREE.PointsMaterial({
+    color: 0xdbeafe,
+    size: 0.085,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false
+  });
+  // Lampu darurat merah berdenyut di koridor utara dekat Lift
+  const _emLight = new THREE.PointLight(0xef4444, 0.8, 13, 1.8);
+  _emLight.position.set(0, 3.8, -42);
+  scene.add(_emLight);
+
+  const ambientDust = new THREE.Points(_dustGeo, _dustMat);
+  scene.add(ambientDust);
+  /* ===== PC HORROR ENGINE: VOLUMETRIC CONE, FILM GRAIN, HEARTBEAT, DRONE ===== */
+  const _volConeGeo = new THREE.ConeGeometry(1.85, 11.5, 22, 1, true);
+  _volConeGeo.translate(0, -5.75, 0);
+  _volConeGeo.rotateX(Math.PI / 2);
+  const _volConeMat = new THREE.MeshBasicMaterial({
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.048,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const volFlashBeam = new THREE.Mesh(_volConeGeo, _volConeMat);
+  volFlashBeam.position.set(0.16, -0.14, -0.15);
+  camera.add(volFlashBeam);
+
+  const _grainCv = document.getElementById('pc-grain');
+  const _grainCtx = _grainCv ? _grainCv.getContext('2d') : null;
+  let _grainTick = 0;
+  function updateFilmGrain(dt, danger) {
+    if (!_grainCtx || mode !== 'PLAYING') return;
+    _grainTick += dt;
+    if (_grainTick < 0.085) return;
+    _grainTick = 0;
+    const w = _grainCv.width, h = _grainCv.height;
+    const img = _grainCtx.createImageData(w, h);
+    const d = img.data;
+    const inten = danger > 0.2 ? 225 : 165;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.random() * inten;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+    }
+    _grainCtx.putImageData(img, 0, 0);
+    _grainCv.style.opacity = (0.06 + danger * 0.14).toFixed(3);
+    const sBar = document.getElementById('pc-static-bar');
+    if (sBar) {
+      if (danger > 0.25 && Math.random() < danger * 0.65) {
+        sBar.style.top = `${Math.random() * 92}%`;
+        sBar.style.opacity = (0.35 + danger * 0.55).toFixed(2);
+      } else {
+        sBar.style.opacity = '0';
+      }
+    }
+  }
+
+  let _hbTimer = 0;
+  let _droneStarted = false;
+  let _droneGain = null;
+  function ensureHorrorDrone() {
+    if (_droneStarted || settings.muted) return;
+    try {
+      sfx.init();
+      const ctx = sfx.ctx;
+      if (!ctx || ctx.state !== 'running') return;
+      _droneStarted = true;
+      const g = ctx.createGain();
+      g.gain.value = 0.045 * (settings.vol || 0.8);
+      const o1 = ctx.createOscillator();
+      o1.type = 'sawtooth'; o1.frequency.value = 38;
+      const o2 = ctx.createOscillator();
+      o2.type = 'triangle'; o2.frequency.value = 57.2;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 135;
+      o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      o1.start(); o2.start();
+      _droneGain = g;
+    } catch {}
+  }
+
+  function playHeartbeatPulse(strength) {
+    try {
+      sfx.init();
+      const ctx = sfx.ctx;
+      if (!ctx || settings.muted) return;
+      const now = ctx.currentTime;
+      const v = Math.min(0.65, strength * 0.55 * (settings.vol || 0.8));
+      const o1 = ctx.createOscillator(); const g1 = ctx.createGain();
+      o1.type = 'sine'; o1.frequency.setValueAtTime(64, now);
+      o1.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+      g1.gain.setValueAtTime(v, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o1.connect(g1).connect(ctx.destination); o1.start(now); o1.stop(now + 0.17);
+      const o2 = ctx.createOscillator(); const g2 = ctx.createGain();
+      o2.type = 'sine'; o2.frequency.setValueAtTime(52, now + 0.22);
+      o2.frequency.exponentialRampToValueAtTime(28, now + 0.34);
+      g2.gain.setValueAtTime(v * 0.72, now + 0.22); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      o2.connect(g2).connect(ctx.destination); o2.start(now + 0.22); o2.stop(now + 0.37);
+    } catch {}
+  }
+
+  let _pcStrafeRoll = 0;
+  let _pcFovCur = 68;
+  function updatePCHorrorFX(dt, danger) {
+    if (mode !== 'PLAYING') {
+      volFlashBeam.visible = false;
+      return;
+    }
+    ensureHorrorDrone();
+    if (_droneGain) {
+      _droneGain.gain.value = settings.muted ? 0 : (0.038 + danger * 0.065) * (settings.vol || 0.8);
+    }
+    volFlashBeam.visible = !!state.flashOn && !state.hiding;
+    if (volFlashBeam.visible) {
+      volFlashBeam.material.opacity = 0.042 + (danger > 0.3 && Math.random() < 0.08 ? -0.025 : Math.sin(elapsed * 2.4) * 0.006);
+    }
+
+    const isMoving = Math.abs(joy.x) > 0.08 || Math.abs(joy.y) > 0.08 || keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'];
+    if (typeof _scare3DActive === 'undefined' || !_scare3DActive) {
+      const targetFov = state.run && isMoving ? 75 : (state.crouch ? 64 : 68);
+      if (Math.abs(camera.fov - targetFov) > 0.08) {
+        _pcFovCur = THREE.MathUtils.lerp(_pcFovCur, targetFov, Math.min(1, dt * 6.5));
+        camera.fov = _pcFovCur;
+        camera.updateProjectionMatrix();
+      }
+      const strafeInput = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + (Math.abs(joy.x) > 0.15 ? joy.x : 0);
+      const targetRoll = -strafeInput * 0.022;
+      _pcStrafeRoll = THREE.MathUtils.lerp(_pcStrafeRoll, targetRoll, Math.min(1, dt * 8.0));
+      if (!state.hiding) camera.rotation.z = _pcStrafeRoll;
+    }
+
+    const hpThreat = state.hp < 40 ? (40 - state.hp) / 40 : 0;
+    const totalThreat = Math.max(danger, hpThreat * 0.85);
+    if (totalThreat > 0.12) {
+      _hbTimer -= dt;
+      const interval = Math.max(0.46, 1.35 - totalThreat * 0.88);
+      if (_hbTimer <= 0) {
+        _hbTimer = interval;
+        playHeartbeatPulse(totalThreat);
+      }
+    }
+    updateFilmGrain(dt, totalThreat);
+  }
+
+
+
   function spawnPassingGhost(silentVoice = false) {
     if (passAnim.active) return;
     const fromRight = Math.random() < 0.5;
@@ -7312,14 +8299,21 @@ window.__bootThreeGame(() => {
       ex: fromRight ? -10.5 : 10.5,
       z: Math.max(-38, player.z - (6.8 + Math.random() * 3.0))
     };
-    passAnim.dur = 0.85;
+    passAnim.dur = 0.28; // Melesat jauh lebih cepat & mengejutkan!
     passAnim.voiced = false;
     passAnim.silentVoice = !!silentVoice;
     passGhost.position.set(passAnim.sx, 0.2, passAnim.z);
     passGhost.rotation.y = passAnim.sx > passAnim.ex ? -Math.PI/2 : Math.PI/2;
     passGhost.visible = true;
-    player.shake = 0.36;
-    // Suara & dialog Bima dipicu SETELAH hantu benar-benar muncul dan melesat (tanpa lag awal!)
+    player.shake = 0.58;
+    lightScareT = 0.32;
+    try { playPassingScreamSFX(); } catch {}
+    try { sfx.playHumanScream(1.0); } catch {}
+    const _hvSc = document.getElementById('horror-vig');
+    if (_hvSc) {
+      _hvSc.classList.add('scare');
+      setTimeout(() => _hvSc.classList.remove('scare'), 340);
+    }
   }
 
   // Jumpscare: Hantu tiba-tiba muncul tepat di depan mata lalu langsung menghilang!
@@ -7479,7 +8473,7 @@ window.__bootThreeGame(() => {
 
   // Save / Resume / Chapter start helpers
   function saveGameState() {
-    if (mode !== 'PLAYING' && mode !== 'MODAL') return;
+    if ((mode !== 'PLAYING' && mode !== 'MODAL') || state.isTutorial) return;
     try {
       const payload = {
         chIdx: state.chIdx,
@@ -7494,6 +8488,16 @@ window.__bootThreeGame(() => {
       heldItem: state.heldItem || null,
       hasPistol: !!state.hasPistol,
       ammo: state.ammo || 0,
+      unlockedDoors: (typeof lockedDoors !== 'undefined') ? lockedDoors.map(d => !!d.unlocked) : [],
+      takenKeys: (typeof taskKeys !== 'undefined') ? taskKeys.map(k => !!k.taken) : [],
+      donePanels: (typeof taskPanels !== 'undefined') ? taskPanels.map(p => !!p.done) : [],
+      npcTalked: state.npcTalked || {},
+      npcTrust: state.npcTrust || {},
+      loreRead: state.loreRead || {},
+      breakerSolved: !!state.breakerSolved,
+      safeUnlocked: !!state.safeUnlocked,
+      generatorOn: !!state.generatorOn,
+      phoneAnswered: !!state.phoneAnswered,
         flashOn: state.flashOn,
         crouch: state.crouch,
         x: player.x, y: player.y, z: player.z,
@@ -7519,6 +8523,434 @@ window.__bootThreeGame(() => {
     document.getElementById('t-run').classList.toggle('on', state.run);
   }
 
+
+  /* ===== LOGIKA MODE TUTORIAL INTERAKTIF (LANTAI 1 & LANTAI 2 + PETUNJUK JALAN 3D) ===== */
+  const TUTORIAL_STEPS_F1 = [
+    {
+      title: '1. Jalan & Lihat Sekitar',
+      desc: 'Gerakkan joystick kiri (atau tombol W/A/S/D) untuk maju menuju koridor depan. Geser layar / mouse untuk menoleh.',
+      target: () => ({ x: 0, z: 28, lbl: 'Area Depan Lobi' })
+    },
+    {
+      title: '2. Coba Senter & Jongkok',
+      desc: 'Tekan tombol 🔦 Senter (F) untuk mematikan/menyalakan lampu, atau tekan 🧎 Jongkok (C) agar lebih senyap.',
+      target: () => ({ x: 0, z: 26, lbl: 'Depan Lobi' })
+    },
+    {
+      title: '3. Ambil Pistol di Lobi',
+      desc: 'Ikuti tiang cahaya kuning di kanan meja resepsionis. Dekati Pistol lalu tekan ✋ Tangan (E). Amunisi awal KOSONG (0).',
+      target: () => (typeof pistolPickup !== 'undefined' && pistolPickup && !pistolPickup.taken) ? { x: pistolPickup.x, z: pistolPickup.z, lbl: 'Pistol' } : null
+    },
+    {
+      title: '4. Cari 1 Amunisi',
+      desc: 'Di tiap lantai hanya ada 5 kotak amunisi. Ikuti panah ke kotak amunisi terdekat, lalu tekan ✋ Tangan (E) untuk mengambilnya.',
+      target: () => {
+        if (typeof floorAmmoPickups === 'undefined') return null;
+        let best = null, bd = 999;
+        for (const a of floorAmmoPickups) {
+          if (a.taken) continue;
+          const d = Math.hypot(a.x - player.x, a.z - player.z);
+          if (d < bd) { bd = d; best = a; }
+        }
+        return best ? { x: best.x, z: best.z, lbl: 'Kotak Amunisi' } : null;
+      }
+    },
+    {
+      title: '5. Ambil Kunci di Sayap Timur',
+      desc: 'Berjalanlah ke sayap kanan (Timur), ikuti cahaya menuju Kunci Sekering Lobi, lalu ambil dengan ✋ Tangan (E). (Tips: tekan 🗑️ Buang / G bila ingin menaruh barang).',
+      target: () => (typeof taskKeys !== 'undefined' && taskKeys[0] && !taskKeys[0].taken) ? { x: taskKeys[0].x, z: taskKeys[0].z, lbl: taskKeys[0].name } : null
+    },
+    {
+      title: '6. Buka Pintu Terkunci & Aktifkan Panel',
+      desc: 'Bawa kunci kembali ke Pintu Ruang UGD (kiri/Barat). Buka dengan ✋ Tangan (E), masuk, lalu tahan posisi di depan panel untuk mengaktifkannya!',
+      target: () => {
+        if (typeof lockedDoors !== 'undefined' && lockedDoors[0] && !lockedDoors[0].unlocked) {
+          return { x: lockedDoors[0].x, z: lockedDoors[0].z, lbl: lockedDoors[0].name };
+        }
+        if (typeof taskPanels !== 'undefined' && taskPanels[0] && !taskPanels[0].done) {
+          return { x: taskPanels[0].x, z: taskPanels[0].z, lbl: taskPanels[0].name };
+        }
+        return null;
+      }
+    },
+    {
+      title: '7. Naik Lift ke Lantai 2',
+      desc: 'Hebat! Semua dasar Lantai 1 dikuasai. Ikuti panah lurus ke utara menuju Lift (atau tekan tombol "Ke Tutorial Lantai 2").',
+      target: () => ({ x: stairX, z: stairZ + 1.5, lbl: 'Lift → Lantai 2' })
+    }
+  ];
+
+  const TUTORIAL_STEPS_F2 = [
+    {
+      title: '1. Waspada Hantu Lantai 2',
+      desc: 'Di Lantai 2 sudah ada 1 Hantu aktif! Tekan 🧎 Jongkok (C) saat berjalan agar hantu tidak mudah melihatmu.',
+      target: () => null
+    },
+    {
+      title: '2. Tembak Hantu (Pingsan 20 Detik)',
+      desc: 'Saat melihat hantu, arahkan titik bidik lalu tekan 🔫 Tembak (R / klik kiri). Hantu yang tertembak akan PINGSAN 20 detik lalu bangun kembali!',
+      target: () => {
+        for (const gh of ghostPool) {
+          if (gh.mesh && gh.mesh.visible) return { x: gh.mesh.position.x, z: gh.mesh.position.z, lbl: 'Hantu (Target)' };
+        }
+        return null;
+      }
+    },
+    {
+      title: '3. Sembunyi di Lemari',
+      desc: 'Jika peluru habis, ikuti panah ke Lemari terdekat lalu tekan ✋ Tangan (E) untuk bersembunyi dari hantu.',
+      target: () => {
+        if (typeof hideLockers === 'undefined' || !hideLockers.length) return null;
+        let best = null, bd = 999;
+        for (const hl of hideLockers) {
+          const d = Math.hypot(hl.x - player.x, hl.z - player.z);
+          if (d < bd) { bd = d; best = hl; }
+        }
+        return best ? { x: best.x, z: best.z, lbl: 'Lemari Sembunyi' } : null;
+      }
+    },
+    {
+      title: '4. Cari Kartu Akses Bangsal',
+      desc: 'Misi Lantai 2 berbeda dari Lantai 1! Ikuti panah ke Kartu Akses Bangsal lalu ambil dengan ✋ Tangan (E).',
+      target: () => (typeof taskKeys !== 'undefined' && taskKeys[0] && !taskKeys[0].taken) ? { x: taskKeys[0].x, z: taskKeys[0].z, lbl: taskKeys[0].name } : null
+    },
+    {
+      title: '5. Buka Pintu Bangsal & Katup Oksigen',
+      desc: 'Bawa kartu ke Pintu Bangsal Barat, buka pakai ✋ Tangan (E), lalu aktifkan Katup Oksigen Barat di dalamnya!',
+      target: () => {
+        if (typeof lockedDoors !== 'undefined' && lockedDoors[0] && !lockedDoors[0].unlocked) {
+          return { x: lockedDoors[0].x, z: lockedDoors[0].z, lbl: lockedDoors[0].name };
+        }
+        if (typeof taskPanels !== 'undefined' && taskPanels[0] && !taskPanels[0].done) {
+          return { x: taskPanels[0].x, z: taskPanels[0].z, lbl: taskPanels[0].name };
+        }
+        return null;
+      }
+    }
+  ];
+
+  // Tiang Cahaya & Panah 3D Penunjuk Arah (hanya muncul di Mode Tutorial!)
+  const tutBeacon = new THREE.Group();
+  const _tbPillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.32, 3.6, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+  );
+  _tbPillar.position.y = 1.8;
+  tutBeacon.add(_tbPillar);
+  const _tbRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.45, 0.72, 20),
+    new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+  );
+  _tbRing.rotation.x = -Math.PI / 2;
+  _tbRing.position.y = 0.05;
+  tutBeacon.add(_tbRing);
+  const _tbArrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.28, 0.55, 8),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  );
+  _tbArrow.rotation.x = Math.PI;
+  _tbArrow.position.y = 1.95;
+  tutBeacon.add(_tbArrow);
+  tutBeacon.visible = false;
+  scene.add(tutBeacon);
+
+  // Deretan tanda panah bercahaya DI LANTAI menuju target tutorial (bukan teks!)
+  const TUT_FLOOR_ARROW_COUNT = 12;
+  const tutFloorArrows = [];
+  function buildFloorChevronMesh() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false
+    });
+    const wingL = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.56), mat);
+    wingL.rotation.x = -Math.PI / 2;
+    wingL.rotation.z = -Math.PI / 4;
+    wingL.position.set(-0.16, 0.04, -0.05);
+    g.add(wingL);
+
+    const wingR = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.56), mat);
+    wingR.rotation.x = -Math.PI / 2;
+    wingR.rotation.z = Math.PI / 4;
+    wingR.position.set(0.16, 0.04, -0.05);
+    g.add(wingR);
+
+    g.userData.mat = mat;
+    g.visible = false;
+    scene.add(g);
+    return g;
+  }
+  for (let ai = 0; ai < TUT_FLOOR_ARROW_COUNT; ai++) {
+    tutFloorArrows.push(buildFloorChevronMesh());
+  }
+  function hideFloorArrows() {
+    for (let i = 0; i < tutFloorArrows.length; i++) tutFloorArrows[i].visible = false;
+  }
+
+  let _tut = { floor: 1, step: 0, done: false, moveT: 0, usedToggle: false, hidOnce: false, shotGhost: false };
+  function getActiveTutSteps() { return _tut.floor >= 2 ? TUTORIAL_STEPS_F2 : TUTORIAL_STEPS_F1; }
+
+  function updateTutorialUI() {
+    const card = document.getElementById('tut-card');
+    if (!card) return;
+    if (!state.isTutorial) { card.classList.add('hidden'); tutBeacon.visible = false; if (typeof hideFloorArrows === 'function') hideFloorArrows(); return; }
+    card.classList.remove('hidden');
+
+    const badge = document.getElementById('tut-badge');
+    const pct = document.getElementById('tut-pct');
+    const title = document.getElementById('tut-title');
+    const listEl = document.getElementById('tut-list');
+    const fill = document.getElementById('tut-fill');
+    const nextFlBtn = document.getElementById('tut-next-fl');
+    const startBtn = document.getElementById('tut-start-main');
+
+    const pDone = (typeof taskPanels !== 'undefined') ? taskPanels.filter(p => p.done).length : 0;
+    const ammoTaken = (typeof floorAmmoPickups !== 'undefined') ? floorAmmoPickups.filter(a => a.taken).length : 0;
+    const keyHeldOrDone = !!(state.heldItem && state.heldItem.kind === 'key') || ((typeof lockedDoors !== 'undefined') && lockedDoors.some(d => d.unlocked));
+    const anyKO = ghostPool.some(gh => gh.knockedOut || (gh.stunT && gh.stunT > 0)) || !!_tut.shotGhost;
+
+    const fl = state.floor || 1;
+    let items = [];
+    if (fl <= 1) {
+      if (badge) badge.textContent = 'PANDUAN LANTAI 1 (AMAN)';
+      if (title) title.textContent = 'Yang Harus Kamu Lakukan:';
+      items = [
+        { done: !!state.hasPistol, txt: 'Ambil <b>Pistol</b> di lobi (amunisi awal kosong)' },
+        { done: ammoTaken >= 1, txt: `Cari <b>Amunisi</b> di lantai ini (${ammoTaken}/5)` },
+        { done: keyHeldOrDone, txt: 'Ambil <b>Kunci</b> lalu buka pintu terkunci pakai tombol <b>Tangan (E)</b>' },
+        { done: pDone >= 1, txt: `Aktifkan <b>Panel Misi</b> di dalam ruangan (${pDone}/4)` },
+        { done: false, txt: 'Setelah selesai, masuk <b>Lift</b> untuk naik ke Lantai 2' }
+      ];
+      if (nextFlBtn) nextFlBtn.style.display = pDone >= 1 ? 'inline-block' : 'none';
+      if (startBtn) startBtn.style.display = 'none';
+    } else {
+      if (badge) badge.textContent = `PANDUAN LANTAI ${fl} (ADA HANTU)`;
+      if (title) title.textContent = `Tugas di Lantai ${fl}:`;
+      items = [
+        { done: !!state.crouch, txt: 'Gunakan <b>Jongkok (C)</b> agar tidak mudah dilihat hantu' },
+        { done: anyKO, txt: 'Tembak hantu dengan <b>Pistol</b> → <b>pingsan 20 detik</b>' },
+        { done: !!(state.hiding || _tut.hidOnce), txt: 'Jika dikejar, sembunyi di <b>Lemari</b> atau <b>Zona Aman</b>' },
+        { done: pDone >= 4, txt: `Selesaikan 4 misi unik Lantai ${fl} (${pDone}/4)` },
+        { done: pDone >= 4, txt: `Masuk <b>Lift</b> menuju Lantai ${Math.min(7, fl + 1)}` }
+      ];
+      if (nextFlBtn) nextFlBtn.style.display = 'none';
+      if (startBtn) startBtn.style.display = 'inline-block';
+    }
+
+    const doneCount = items.filter(x => x.done).length;
+    if (pct) pct.textContent = `${pDone}/4 Misi`;
+    if (fill) fill.style.width = `${Math.round((doneCount / items.length) * 100)}%`;
+    if (listEl) {
+      listEl.innerHTML = items.map(it => `<div class="tut-item ${it.done ? 'done' : ''}"><span>${it.done ? '✅' : '⬜'}</span><span>${it.txt}</span></div>`).join('');
+    }
+  }
+
+  function advanceTutorialStep(reasonMsg) {
+    if (!state.isTutorial || _tut.done) return;
+    const steps = getActiveTutSteps();
+    _tut.step++;
+    try { sfx.pickup(); } catch {}
+    if (_tut.step >= steps.length) {
+      _tut.done = true;
+      toast(_tut.floor === 1 ? '🎓 Tutorial Lantai 1 selesai! Lanjut ke Lantai 2.' : '🎓 Tutorial Lantai 2 selesai! Siap main game utama.');
+    } else if (reasonMsg) {
+      toast(reasonMsg);
+    }
+    updateTutorialUI();
+  }
+
+  function startTutorialFloor2() {
+    state.isTutorial = true;
+    state.floor = 2;
+    state.chIdx = 1;
+    state.chClue = 0;
+    state.chClueTotal = 4;
+    state.hp = 100;
+    state.lives = 3;
+    state.heldItem = null;
+    state.hasPistol = true;
+    state.ammo = Math.max(2, state.ammo || 0); // Beri minimal 2 peluru untuk latihan menembak hantu!
+    state.hiding = false;
+    state.hideSpot = null;
+    _tut = { floor: 2, step: 0, done: false, moveT: 0, usedToggle: false, hidOnce: false, shotGhost: false };
+    player.x = SPAWN.x; player.y = SPAWN.y; player.z = SPAWN.z; player.yaw = 0; player.pitch = 0;
+    resetHiddenClues(false);
+    applyFloorTheme(2);
+    syncActiveGhosts();
+    resetAllGhosts();
+    updateHUD();
+    updateTutorialUI();
+    toast('🎓 Memulai Tutorial Lantai 2! Waspada ada 1 Hantu aktif.');
+  }
+
+  function startTutorial() {
+    try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); } catch {}
+    state.isTutorial = true;
+    _tut = { floor: 1, step: 0, done: false, moveT: 0, usedToggle: false, hidOnce: false, shotGhost: false };
+    state.chIdx = 0;
+    state.chClue = 0;
+    state.chClueTotal = 4;
+    state.floor = 1; // Aman: 0 hantu aktif
+    state.hp = 100;
+    state.lives = 3;
+    state.battery = 100;
+    state.flashOn = true;
+    state.crouch = false;
+    state.run = false;
+    state.hiding = false;
+    state.hideSpot = null;
+    state.beingChased = false;
+    state.heldItem = null;
+    state.hasPistol = false;
+    state.ammo = 0;
+    state.respawning = false;
+    player.x = SPAWN.x; player.y = SPAWN.y; player.z = SPAWN.z; player.yaw = 0; player.pitch = 0;
+    player.vy = 0; player.jumpOffset = 0; player.grounded = true;
+    document.getElementById('hide-fx').classList.remove('show');
+    document.getElementById('hide-fx').classList.add('hidden');
+    lockerAnim.active = false;
+    resetHiddenClues(false);
+    applyFloorTheme(1);
+    syncActiveGhosts();
+    resetAllGhosts();
+    ghostPool.forEach(gh => { if (gh.mesh) gh.mesh.visible = false; });
+    showGameUI();
+    mode = 'PLAYING';
+    updateHUD();
+    updateTutorialUI();
+    toast('🎓 Tutorial Lantai 1 dimulai! Ikuti tiang cahaya kuning & petunjuk arah.');
+  }
+
+  function exitTutorial(goMainGame = false) {
+    state.isTutorial = false;
+    tutBeacon.visible = false;
+    if (typeof hideFloorArrows === 'function') hideFloorArrows();
+    _tut = { floor: 1, step: 0, done: false, moveT: 0, usedToggle: false, hidOnce: false, shotGhost: false };
+    const card = document.getElementById('tut-card');
+    if (card) card.classList.add('hidden');
+    if (goMainGame) {
+      startChapter(0, true);
+    } else {
+      mode = 'MENU';
+      const _m = document.getElementById('menu');
+      if (_m) { _m.classList.remove('hidden'); _m.style.display = ''; }
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('touch').classList.add('hidden');
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
+  }
+
+  function updateTutorialWaypoint(tgt) {
+    if (!tgt || !state.isTutorial || _tut.done) {
+      tutBeacon.visible = false;
+      hideFloorArrows();
+      return;
+    }
+    tutBeacon.visible = true;
+    tutBeacon.position.set(tgt.x, 0, tgt.z);
+    _tbArrow.position.y = 1.9 + Math.sin(performance.now() * 0.005) * 0.25;
+    _tbRing.rotation.z += 0.03;
+
+    const dx = tgt.x - player.x;
+    const dz = tgt.z - player.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 2.2) {
+      hideFloorArrows();
+      return;
+    }
+    const nx = dx / dist;
+    const nz = dz / dist;
+    const yawToTarget = Math.atan2(dx, dz);
+    const wave = (performance.now() * 0.0045) % 1;
+    const spacing = 1.75;
+    const startOffset = 1.6;
+    const maxLen = Math.max(0, dist - 1.2);
+
+    for (let i = 0; i < tutFloorArrows.length; i++) {
+      const ar = tutFloorArrows[i];
+      const along = startOffset + (i + wave) * spacing;
+      if (along > maxLen) {
+        ar.visible = false;
+        continue;
+      }
+      ar.visible = true;
+      ar.position.set(player.x + nx * along, 0.02, player.z + nz * along);
+      ar.rotation.y = yawToTarget + Math.PI;
+      // Animasi gelombang cahaya maju ke arah tujuan
+      const pulse = 0.42 + 0.55 * Math.max(0, Math.sin(performance.now() * 0.007 - i * 0.65));
+      ar.userData.mat.opacity = pulse;
+      const sc = 0.9 + 0.16 * pulse;
+      ar.scale.set(sc, 1, sc);
+    }
+  }
+
+  function getNextTutorialArrowTarget() {
+    if (!state.hasPistol && typeof pistolPickup !== 'undefined' && pistolPickup && !pistolPickup.taken) {
+      return { x: pistolPickup.x, z: pistolPickup.z, lbl: 'Pistol' };
+    }
+    if ((state.floor || 1) === 1 && typeof floorAmmoPickups !== 'undefined' && floorAmmoPickups.every(a => !a.taken)) {
+      let best = null, bd = 999;
+      for (const a of floorAmmoPickups) {
+        const d = Math.hypot(a.x - player.x, a.z - player.z);
+        if (d < bd) { bd = d; best = a; }
+      }
+      if (best) return { x: best.x, z: best.z, lbl: 'Amunisi' };
+    }
+    // Jika sedang memegang kunci, arahkan ke pintu/panel pasangannya!
+    if (state.heldItem && state.heldItem.kind === 'key') {
+      const kId = state.heldItem.keyId;
+      const dObj = typeof lockedDoors !== 'undefined' ? lockedDoors.find(d => d.keyId === kId && !d.unlocked) : null;
+      if (dObj) return { x: dObj.x, z: dObj.z, lbl: dObj.name };
+      const pObj = typeof taskPanels !== 'undefined' ? taskPanels.find(p => p.reqKeyId === kId && !p.done) : null;
+      if (pObj) return { x: pObj.x, z: pObj.z, lbl: pObj.name };
+    }
+    // Cari panel yang sudah bisa dimasuki / belum selesai
+    if (typeof taskPanels !== 'undefined') {
+      for (let i = 0; i < taskPanels.length; i++) {
+        const p = taskPanels[i];
+        if (p.done) continue;
+        const d = p.doorId ? lockedDoors.find(dr => dr.id === p.doorId) : null;
+        if (d && !d.unlocked) {
+          const k = taskKeys.find(kk => kk.id === d.keyId && !kk.taken);
+          if (k) return { x: k.x, z: k.z, lbl: k.name };
+        }
+        if (p.reqKeyId) {
+          const k = taskKeys.find(kk => kk.id === p.reqKeyId && !kk.taken);
+          if (k) return { x: k.x, z: k.z, lbl: k.name };
+        }
+        return { x: p.x, z: p.z, lbl: p.name };
+      }
+    }
+    return { x: stairX, z: stairZ + 1.5, lbl: 'Lift' };
+  }
+
+  let _tutUiTick = 0;
+  function checkTutorialProgress(dt) {
+    if (!state.isTutorial || mode !== 'PLAYING') {
+      tutBeacon.visible = false;
+      if (typeof hideFloorArrows === 'function') hideFloorArrows();
+      return;
+    }
+    if (state.hiding) _tut.hidOnce = true;
+    // Otomatis ganti ke Panduan Lantai 2 begitu naik ke Lantai 2!
+    if (state.floor >= 2 && _tut.floor === 1) {
+      _tut.floor = 2;
+      updateTutorialUI();
+      toast('🎓 Panduan berubah ke Lantai 2! Waspada ada hantu aktif.');
+    }
+    // Jika di Lantai 1 tutorial dan sudah menyelesaikan minimal 1 panel, izinkan Lift langsung terbuka agar mudah ke Lantai 2
+    if (state.floor === 1 && typeof taskPanels !== 'undefined' && taskPanels.some(p => p.done)) {
+      state.chClue = Math.max(state.chClue, 4);
+    }
+    const tgt = getNextTutorialArrowTarget();
+    updateTutorialWaypoint(tgt);
+    _tutUiTick += dt;
+    if (_tutUiTick >= 0.35) { _tutUiTick = 0; updateTutorialUI(); }
+  }
+
   function startChapter(chIdx = 0, withIntro = false) {
     try { sfx.init(); if (sfx.ctx && sfx.ctx.state === 'suspended') sfx.ctx.resume().catch(() => {}); preloadAllVoices(); } catch {}
     /* Tanpa Google TTS browser */
@@ -7529,6 +8961,7 @@ window.__bootThreeGame(() => {
     state.checkpoint = state.floor >= 2 ? { x: stairX, y: 1.75, z: stairZ + 2.4, yaw: 0, pitch: 0, floor: state.floor } : null;
     if (chIdx === 0) { runStats.sec = 0; runStats.stuns = 0; runStats.coins = 0; runStats.deaths = 0; }
     state.lives = 3; state.reviveSpawnsUsed = 0; state.reviveKitPos = null; reviveKitMesh.visible = false;
+    state.isTutorial = false; if (typeof document !== "undefined") { const _tc = document.getElementById("tut-card"); if (_tc) _tc.classList.add("hidden"); }
     state.heldItem = null; state.hasPistol = false; state.ammo = 0;
     state.hp = 100;
     state.battery = 100;
@@ -7578,6 +9011,29 @@ window.__bootThreeGame(() => {
     state.ammo = typeof s.ammo === "number" ? Math.max(0, s.ammo) : 0;
     if (typeof pistolPickup !== "undefined" && pistolPickup) { pistolPickup.taken = state.hasPistol; pistolPickup.mesh.visible = !state.hasPistol; }
     if (typeof applyFloorMissionTheme === "function") applyFloorMissionTheme(state.floor);
+    if (Array.isArray(s.unlockedDoors) && typeof lockedDoors !== "undefined") {
+      lockedDoors.forEach((d, i) => {
+        if (s.unlockedDoors[i]) {
+          d.unlocked = true; d.open = true;
+          d.targetAngle = d.axis === 'x' && d.x > 0 ? -Math.PI * 0.56 : Math.PI * 0.56;
+          d.animAngle = d.targetAngle; d.pivot.rotation.y = d.targetAngle;
+          if (d.lockBox) d.lockBox.visible = false;
+        }
+      });
+    }
+    if (Array.isArray(s.takenKeys) && typeof taskKeys !== "undefined") {
+      taskKeys.forEach((k, i) => { k.taken = !!s.takenKeys[i]; if (k.mesh) k.mesh.visible = !k.taken; });
+    }
+    if (Array.isArray(s.donePanels) && typeof taskPanels !== "undefined") {
+      taskPanels.forEach((p, i) => { p.done = !!s.donePanels[i]; if (p.mesh) p.mesh.visible = !p.done; });
+    }
+    state.npcTalked = (s.npcTalked && typeof s.npcTalked === 'object') ? s.npcTalked : {};
+    state.npcTrust = (s.npcTrust && typeof s.npcTrust === 'object') ? s.npcTrust : {};
+    state.loreRead = (s.loreRead && typeof s.loreRead === 'object') ? s.loreRead : {};
+    state.breakerSolved = !!s.breakerSolved;
+    state.safeUnlocked = !!s.safeUnlocked;
+    state.generatorOn = !!s.generatorOn;
+    state.phoneAnswered = !!s.phoneAnswered;
     if (typeof respawnFloorAmmo === "function") respawnFloorAmmo();
     if (state.reviveKitPos) { reviveKitMesh.position.set(state.reviveKitPos.x, 0, state.reviveKitPos.z); reviveKitMesh.visible = true; }
     else { reviveKitMesh.visible = false; }
@@ -7634,6 +9090,18 @@ window.__bootThreeGame(() => {
   }
   safeBindClick('b-continue', () => resumeSavedGame());
   safeBindClick('b-play', () => startChapter(0, true));
+  safeBindClick('b-tutorial', () => startTutorial());
+  safeBindClick('tut-skip', () => advanceTutorialStep('⏭ Langkah dilewati.'));
+  safeBindClick('tut-next-fl', () => startTutorialFloor2());
+  safeBindClick('tut-toggle', () => {
+    const c = document.getElementById('tut-card');
+    const b = document.getElementById('tut-toggle');
+    if (!c) return;
+    c.classList.toggle('collapsed');
+    if (b) b.textContent = c.classList.contains('collapsed') ? 'Buka' : 'Tutup';
+  });
+  safeBindClick('tut-exit', () => exitTutorial(false));
+  safeBindClick('tut-start-main', () => exitTutorial(true));
   safeBindClick('b-chapters', () => openChapterMenu('MENU'));
   safeBindClick('b-gallery', () => openGallery('MENU'));
   safeBindClick('b-gal-hud', () => openGallery('PLAYING'));
@@ -7975,6 +9443,64 @@ window.__bootThreeGame(() => {
       if (clockGears.length > 0) {
         for (let gi = 0; gi < clockGears.length; gi++) clockGears[gi].rotation.x += dt * (gi % 2 === 0 ? 0.55 : -0.45);
       }
+      // Animasi debu atmosfer + efek detak bahaya vignette + crosshair target glow
+      // Kejadian dinamis aman: dering telepon darurat spasial + kedipan lampu koridor sebelum panel listrik aktif
+      if (mode === 'PLAYING' && !state.phoneAnswered && Math.floor(elapsed) % 18 === 0 && (elapsed - Math.floor(elapsed)) < dt) {
+        playSpatialSound(-6.8, 6.0, 880, 0.28, 0.26, 'square');
+      }
+      if (mode === 'PLAYING' && !state.breakerSolved && Math.floor(elapsed) % 27 === 0 && (elapsed - Math.floor(elapsed)) < dt) {
+        playSpatialSound(6.2, 22.0, 120, 0.35, 0.22, 'sawtooth');
+        lightScareT = Math.max(lightScareT, 0.22);
+      }
+      if (typeof worldNPCs !== 'undefined') {
+        for (let i = 0; i < worldNPCs.length; i++) {
+          const n = worldNPCs[i];
+          const nd = Math.hypot(player.x - n.x, player.z - n.z);
+          if (nd > 26.0) continue; // LOD: lewati animasi detail saat jauh agar ringan di Android
+          const breathe = Math.sin(elapsed * 2.1 + i * 1.7);
+          if (n.bodyGrp) {
+            n.bodyGrp.position.y = 0.82 + breathe * 0.012;
+            if (n.id === 'pasien_dika') {
+              n.bodyGrp.rotation.x = 0.14 + Math.sin(elapsed * 14 + i) * 0.01;
+            }
+          }
+          if (n.armL) n.armL.rotation.x = Math.sin(elapsed * 1.8 + i) * 0.04;
+          if (n.armR) n.armR.rotation.x = -Math.sin(elapsed * 1.8 + i) * 0.04;
+          // Kedipan mata realistis
+          const blink = Math.sin(elapsed * 0.85 + i * 3.1) > 0.985;
+          if (n.lidL && n.lidR) {
+            n.lidL.scale.y = blink ? 2.6 : 1.0;
+            n.lidR.scale.y = blink ? 2.6 : 1.0;
+          }
+          if (nd < 9.5) {
+            const ty = Math.atan2(player.x - n.x, player.z - n.z);
+            n.mesh.rotation.y = lerpAngle(n.mesh.rotation.y, ty, Math.min(1, dt * 3.2));
+            if (n.headPivot) n.headPivot.rotation.y = THREE.MathUtils.lerp(n.headPivot.rotation.y, Math.sin(elapsed * 1.3 + i) * 0.08, dt * 3);
+          } else if (n.id === 'pak_anton' && n.headPivot) {
+            // Penjaga keamanan aktif memindai koridor kiri-kanan
+            n.headPivot.rotation.y = Math.sin(elapsed * 0.9) * 0.42;
+          }
+        }
+      }
+      if (typeof _emLight !== 'undefined') {
+        const _emPulse = 0.45 + 0.55 * Math.pow(Math.max(0, Math.sin(elapsed * 2.2)), 2);
+        _emLight.intensity = state.chClue >= state.chClueTotal ? 1.15 : (0.35 + _emPulse * 1.1);
+        _emLight.color.setHex(state.chClue >= state.chClueTotal ? 0x22c55e : 0xef4444);
+      }
+      if (typeof ambientDust !== 'undefined') {
+        ambientDust.rotation.y += dt * 0.008;
+        ambientDust.position.y = Math.sin(elapsed * 0.35) * 0.14;
+      }
+      const _hvEl = document.getElementById('horror-vig');
+      if (_hvEl && mode === 'PLAYING') {
+        const isDanger = !!state.beingChased || (state.hp <= 35);
+        _hvEl.classList.toggle('danger', isDanger);
+      }
+      const _chDot = document.getElementById('crosshair');
+      if (_chDot && mode === 'PLAYING') {
+        const _aimTgt = typeof getAimedTarget === 'function' ? getAimedTarget() : null;
+        _chDot.classList.toggle('aiming', !!_aimTgt);
+      }
       if (passAnim.active) {
         passAnim.t += dt;
         const p = Math.min(1, passAnim.t / passAnim.dur);
@@ -8107,8 +9633,17 @@ window.__bootThreeGame(() => {
             elevLight.color.setHex(0xdbf4ff);
             elevLight.intensity = 1.25;
             const _newG = ghostPool[Math.max(0, state.floor - 2)];
+            const _FLOOR_STORY_BEATS = {
+              2: 'Setelah daya Lobi pulih, pintu Bangsal Karantina terbuka — catatan perawat mulai mengungkap insiden 2004.',
+              3: 'Sampel dari Laboratorium membuktikan Proyek Resonansi tidak pernah benar-benar dihentikan.',
+              4: 'Bekas kebakaran 24/07/2004 di Ruang Operasi menampakkan jejak nama pasien #07: Dika.',
+              5: 'Arsip Terlarang menyimpan bukti bahwa Bima pernah berada di rumah sakit ini saat kecil.',
+              6: 'Kamar Jenazah membekukan rahasia terakhir staf rumah sakit sebelum malam tragedi.',
+              7: 'Lantai puncak — saatnya menghadapi Entitas Utama dan menentukan nasib dari semua keputusanmu.'
+            };
             const _fm = (typeof FLOOR_MISSIONS !== "undefined" && FLOOR_MISSIONS[state.floor]) ? FLOOR_MISSIONS[state.floor].theme : "Misi Baru";
             toast(`Tiba di Lantai ${state.floor}: ${_fm} (0/4) • +1 Hantu: ${_newG ? _newG.name : "Baru"}`);
+            if (_FLOOR_STORY_BEATS[state.floor]) sub('Alur Cerita', _FLOOR_STORY_BEATS[state.floor], 5.5);
           }
         } else if (elevAnim.phase === 'exit') {
           elevDoorL.position.x = -0.71 - p * 0.95;
@@ -8124,6 +9659,7 @@ window.__bootThreeGame(() => {
         }
       }
 
+      if (typeof checkTutorialProgress === "function") checkTutorialProgress(dt);
       // Animate locked doors swinging open/closed
       if (typeof lockedDoors !== 'undefined') {
         for (let i = 0; i < lockedDoors.length; i++) {
@@ -8140,12 +9676,13 @@ window.__bootThreeGame(() => {
         }
       }
       if (typeof pistolPickup !== 'undefined' && pistolPickup && pistolPickup.mesh && pistolPickup.mesh.visible) {
-        pistolPickup.mesh.rotation.y += dt * 1.2;
+        pistolPickup.mesh.rotation.y += dt * 1.25;
+        pistolPickup.mesh.position.y = 0.04 + Math.sin(elapsed * 2.8) * 0.05;
       }
       if (typeof floorAmmoPickups !== 'undefined') {
         for (let i = 0; i < floorAmmoPickups.length; i++) {
           const a = floorAmmoPickups[i];
-          if (a.mesh && a.mesh.visible) a.mesh.rotation.y += dt * 1.0;
+          if (a.mesh && a.mesh.visible) { a.mesh.rotation.y += dt * 1.1; a.mesh.position.y = 0.02 + Math.sin(elapsed * 2.6 + i) * 0.04; }
         }
       }
       // Update 3D Pistol viewmodel in hand
@@ -8210,6 +9747,15 @@ window.__bootThreeGame(() => {
         const fX = Math.sin(gh.mesh.rotation.y || 0), fZ = Math.cos(gh.mesh.rotation.y || 0);
         const dotFwd = gd > 0.001 ? ((dx / gd) * fX + (dz / gd) * fZ) : 1;
         // Flash Stun / Pistol KO (pingsan 20 detik lalu bangun kembali)!
+        // AI Mendengar suara lari / tembakan (tidak menembus dinding saat melihat!)
+        if (!state.inSafeZone && !state.hiding && (!gh.stunT || gh.stunT <= 0)) {
+          const hearingRange = state.run ? 16 : 6;
+          if (gd < hearingRange && (state.run || (typeof pistolRecoil !== 'undefined' && pistolRecoil > 0.4))) {
+            gh.investigateX = player.x;
+            gh.investigateZ = player.z;
+            gh.investigateT = 4.5;
+          }
+        }
         if (gh.stunT && gh.stunT > 0) {
           gh.stunT = Math.max(0, gh.stunT - dt);
           gh.chasing = false;
@@ -8453,6 +9999,7 @@ window.__bootThreeGame(() => {
       _mmT += dt;
       /* peta dihapus */
       const danger = state.inSafeZone ? 0 : Math.max(0, Math.min(1, 1 - minGhostDist / 15));
+      window._lastDanger = danger;
       document.getElementById('danger-fx').style.opacity = (danger * 0.85).toFixed(2);
       if (danger > 0.55 && Math.random() < dt * 1.4) sfx.heartbeat();
 
@@ -8597,6 +10144,7 @@ window.__bootThreeGame(() => {
       }
     }
 
+    if (typeof updatePCHorrorFX === "function") updatePCHorrorFX(dt, window._lastDanger || 0);
     renderer.render(scene, camera);
   }
 
@@ -8707,12 +10255,20 @@ window.__bootThreeGame(() => {
     }
   }
 
+  let _confirmDropKey = false;
   function dropSelectedItem() {
     const it = state.heldItem;
     if (!it) {
       toast('Tidak ada barang yang sedang dipegang untuk dibuang.');
       return;
     }
+    if (it.kind === 'key' && !_confirmDropKey) {
+      _confirmDropKey = true;
+      setTimeout(() => { _confirmDropKey = false; }, 3500);
+      toast(`⚠️ ${it.name} adalah item penting! Tekan Buang sekali lagi untuk menaruhnya di lantai.`);
+      return;
+    }
+    _confirmDropKey = false;
     state.heldItem = null;
     renderHotbar();
     try {
