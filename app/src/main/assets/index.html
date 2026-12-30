@@ -2453,9 +2453,10 @@ window.__bootThreeGame(() => {
   syncActiveGhosts();
 
   const passGhost = buildGhost();
+  passGhost.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   passGhost.visible = false;
   scene.add(passGhost);
-  let passAnim = { active: false, t: 0, dur: 0.28, sx: 10, ex: -10, z: 18 };
+  let passAnim = { active: false, t: 0, dur: 0.85, sx: 10, ex: -10, z: 18, voiced: false, silentVoice: false };
 
   // In-your-face sudden vanishing ghost scare (muncul tepat di depan mata lalu menghilang!)
   const flashGhost = buildGhost();
@@ -4842,13 +4843,14 @@ window.__bootThreeGame(() => {
       ex: fromRight ? -10.5 : 10.5,
       z: Math.max(-38, player.z - (6.8 + Math.random() * 3.0))
     };
+    passAnim.dur = 0.85;
+    passAnim.voiced = false;
+    passAnim.silentVoice = !!silentVoice;
+    passGhost.position.set(passAnim.sx, 0.2, passAnim.z);
+    passGhost.rotation.y = passAnim.sx > passAnim.ex ? -Math.PI/2 : Math.PI/2;
     passGhost.visible = true;
     player.shake = 0.36;
-    sfx.playHumanScream(0.9);
-    if (!silentVoice) {
-      sub('Bima', 'AAAH! Ada yang melesat kencang di depan!', 3.0);
-      playVoiceClip('cs_pass_ghost', 'Bima', 'Aaaah! Ada yang melesat kencang di depan!');
-    }
+    // Suara & dialog Bima dipicu SETELAH hantu benar-benar muncul dan melesat (tanpa lag awal!)
   }
 
   // Jumpscare: Hantu tiba-tiba muncul tepat di depan mata lalu langsung menghilang!
@@ -5387,6 +5389,15 @@ window.__bootThreeGame(() => {
         while (diff < -Math.PI) diff += Math.PI * 2;
         player.yaw += diff * Math.min(1, dt * 18);
         player.pitch += (0.04 - player.pitch) * Math.min(1, dt * 14);
+        if (!passAnim.voiced && p >= 0.42) {
+          passAnim.voiced = true;
+          if (!passAnim.silentVoice) {
+            sub('Bima', 'AAAH! Ada yang melesat kencang di depan!', 3.0);
+            playVoiceClip('cs_pass_ghost', 'Bima', 'Aaaah! Ada yang melesat kencang di depan!');
+          } else {
+            sfx.playHumanScream(0.75);
+          }
+        }
         if (p >= 1) { passAnim.active = false; passGhost.visible = false; }
       }
 
