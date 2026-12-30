@@ -4288,7 +4288,7 @@ window.__bootThreeGame(() => {
       triggerGrabAnim();
       const hb = target.obj;
       hb.taken = true;
-      hb.mesh.visible = false;
+      if (hb.mesh) hb.mesh.visible = false;
       state.battery = Math.min(100, state.battery + 50);
       sfx.pickup();
       saveGameState();
@@ -4516,7 +4516,7 @@ window.__bootThreeGame(() => {
     document.getElementById('hide-fx').classList.remove('show'); document.getElementById('hide-fx').classList.add('hidden'); lockerAnim.active = false;
     player.x = SPAWN.x; player.y = SPAWN.y; player.z = SPAWN.z; player.yaw = 0; player.pitch = 0; player.vy = 0; player.jumpOffset = 0; player.grounded = true;
     resetHiddenClues();
-    hiddenBatteries.forEach(b => { b.taken = false; b.mesh.visible = true; });
+    hiddenBatteries.forEach(b => { b.taken = true; if (b.mesh) b.mesh.visible = false; });
     applyFloorTheme(state.floor);
     syncActiveGhosts();
     resetAllGhosts();
@@ -4560,9 +4560,9 @@ window.__bootThreeGame(() => {
       c.taken = Array.isArray(s.takenClues) ? !!s.takenClues[i] : false;
       c.mesh.visible = !c.taken;
     });
-    hiddenBatteries.forEach((b, i) => {
-      b.taken = Array.isArray(s.takenBatteries) ? !!s.takenBatteries[i] : false;
-      b.mesh.visible = !b.taken;
+    hiddenBatteries.forEach(b => {
+      b.taken = true;
+      if (b.mesh) b.mesh.visible = false;
     });
     applyFloorTheme(state.floor);
     syncActiveGhosts();
