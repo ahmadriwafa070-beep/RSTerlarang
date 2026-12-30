@@ -7789,6 +7789,36 @@ Ending tersembunyi dipengaruhi oleh:
     return best;
   }
 
+  function getCurrentFloorTaskText() {
+    if (typeof taskPanels === 'undefined' || !taskPanels.length) return 'Selesaikan misi lantai ini';
+    const total = taskPanels.length;
+    const doneCount = taskPanels.filter(p => p.done).length;
+    if (doneCount >= total) {
+      return (state.floor < 7)
+        ? `✅ Semua tugas selesai! Masuk Lift menuju Lantai ${state.floor + 1}`
+        : `✅ Semua tugas selesai! Masuk Lift menuju Pintu Darurat Akhir`;
+    }
+    const idx = taskPanels.findIndex(p => !p.done);
+    const p = taskPanels[idx];
+    const num = doneCount + 1;
+    const door = p.doorId && typeof lockedDoors !== 'undefined' ? lockedDoors.find(d => d.id === p.doorId) : null;
+    if (door && !door.unlocked) {
+      const hasKey = state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === door.keyId;
+      if (hasKey) return `Tugas ${num}/${total}: Buka ${door.name} pakai tombol Tangan (E)`;
+      const k = typeof taskKeys !== 'undefined' ? taskKeys.find(kk => kk.id === door.keyId && !kk.taken) : null;
+      return `Tugas ${num}/${total}: Cari & ambil ${k ? k.name : door.keyName}`;
+    }
+    if (p.reqKeyId) {
+      const hasKey = state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === p.reqKeyId;
+      if (!hasKey) {
+        const k = typeof taskKeys !== 'undefined' ? taskKeys.find(kk => kk.id === p.reqKeyId && !kk.taken) : null;
+        return `Tugas ${num}/${total}: Cari & ambil ${k ? k.name : p.reqKeyName}`;
+      }
+      return `Tugas ${num}/${total}: Aktifkan ${p.name} pakai tombol Tangan (E)`;
+    }
+    return `Tugas ${num}/${total}: Masuk & aktifkan ${p.name}`;
+  }
+
   function completeTaskPanel(p) {
     if (!p || p.done) return;
     if (p.reqKeyId && state.heldItem && state.heldItem.kind === 'key' && state.heldItem.keyId === p.reqKeyId) {
@@ -7801,7 +7831,7 @@ Ending tersembunyi dipengaruhi oleh:
     state.chClue++;
     const _chT = CHAPTERS[state.chIdx] || CHAPTERS[0];
     if (state.chClue < state.chClueTotal) {
-      toast(`${p.name} aktif (${state.chClue}/${state.chClueTotal})! Cari kunci & buka pintu berikutnya.`);
+      toast(`✅ ${p.name} selesai! Lanjut → ${getCurrentFloorTaskText()}`);
       saveGameState();
     } else {
       const nextIdx = Math.min(20, state.chIdx + 1);
@@ -8359,7 +8389,7 @@ Ending tersembunyi dipengaruhi oleh:
     document.getElementById('ch-title').textContent = `${ch.title} (${ch.ch}/21${prog})`;
     const _pDone = taskPanels.filter(p => p.done).length;
     document.getElementById('ch-obj').textContent = ch.ch < 21
-      ? `L${state.floor} ${(typeof FLOOR_MISSIONS !== 'undefined' && FLOOR_MISSIONS[state.floor]) ? FLOOR_MISSIONS[state.floor].theme : 'Misi'} (${_pDone}/4)`
+      ? `L${state.floor} • ${typeof getCurrentFloorTaskText === 'function' ? getCurrentFloorTaskText() : ''}`
       : ch.obj;
     const _hc = document.getElementById('held-chip');
     if (_hc) {
